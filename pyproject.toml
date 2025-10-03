@@ -1,0 +1,20 @@
+[project]
+name = "heartfm"
+version = "0.1.0"
+description = "HeartFM: A vanilla Masked Autoencoder Vision Transformer model for pretraining on CMR data"
+authors = [{ name = "Your Name" }]
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "pandas",
+    "tqdm",
+    "nibabel",
+]
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+index = "https://pypi.org/simple"
