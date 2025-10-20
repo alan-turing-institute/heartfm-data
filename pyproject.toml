@@ -11,6 +11,9 @@ dependencies = [
     "pandas",
     "tqdm",
     "nibabel",
+    "SimpleITK",
+    "monai",
+    "Pyyaml"
 ]
 
 [project.optional-dependencies]
