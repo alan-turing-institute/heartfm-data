@@ -21,7 +21,7 @@ uv sync
 source .venv/bin/activate
 
 # run scripts
-uv run python scripts/pretrain_acdc.py
+uv run python scripts/vit_pretrain.py --data-root /path/to/mnm --epochs 50 --batch-size 256 --mask-patch--ratio 0.75
 
 # run tests
 uv run pytest -v

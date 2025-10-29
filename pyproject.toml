@@ -13,7 +13,8 @@ dependencies = [
     "nibabel",
     "SimpleITK",
     "monai",
-    "Pyyaml"
+    "Pyyaml",
+    "matplotlib"
 ]
 
 [project.optional-dependencies]
