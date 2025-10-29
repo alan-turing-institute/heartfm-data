@@ -13,11 +13,9 @@ import random
 
 def patient_collate_fn(batch):
     # Batch is a list of (imgs, labels) tuples
-    imgs = [item[0] for item in batch]  # List of tensors
-    labels = [item[1] for item in batch]  # List of label tensors
-    imgs = torch.cat(imgs, dim=0)  # Concatenate all images
-    labels = torch.cat(labels, dim=0)  # Concatenate all labels
-    return imgs, labels
+    #imgs = [item[0] for item in batch]  # List of tensors
+    imgs = torch.cat(batch, dim=0)  # Concatenate all images
+    return imgs
 
 def get_transforms(img_size):
     def train_transform(tensor):
@@ -42,7 +40,7 @@ class MMDataset(Dataset):
     """Loads M&M NIfTI volumes and returns 2D short-axis slices.
     For MAE pretraining we only need images; for finetune we use labels CSV.
     """
-    def __init__(self, data_root, labels_csv=None, transform=None, sample_slices=None):
+    def __init__(self, data_root, transform=None, sample_slices=None):
         self.data_root = Path(data_root)
         self.transform = transform
         self.sample_slices = sample_slices
@@ -61,14 +59,6 @@ class MMDataset(Dataset):
 
         if len(self.vol_paths) == 0:
             raise RuntimeError(f'No NIfTI files found in {data_root}.')
-
-        self.labels = {}
-        if labels_csv is not None:
-            df = pd.read_csv(labels_csv, header=0)
-            for idx, row in df.iterrows():
-                pid = str(row.iloc[0])
-                label = int(row.iloc[1])
-                self.labels[pid] = label
 
         self.patient_slices = {}  # Group slices by patient
         for p in self.vol_paths:
@@ -105,7 +95,6 @@ class MMDataset(Dataset):
         patient_id = self.patient_ids[idx]
         slices = self.patient_slices[patient_id]
         imgs = []
-        labels = []
         for vol_path, sidx, saxis in slices:
             data = self.load_nifti(vol_path)
             if saxis == 0:
@@ -122,17 +111,10 @@ class MMDataset(Dataset):
             if self.transform is not None:
                 img_tensor = self.transform(img_tensor)
 
-            stem = Path(vol_path).stem
-            label = -1
-            if stem in self.labels:
-                label = self.labels[stem]
-
             imgs.append(img_tensor)
-            labels.append(label)
 
         imgs = torch.stack(imgs)  # Stack slices into a single tensor
-        labels = torch.tensor(labels)  # Stack labels
-        return imgs, labels
+        return imgs
 
     @staticmethod
     def _normalize_slice(img):
@@ -191,32 +173,3 @@ class ACDCDataset(Dataset):
         return img
 
 # .py
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--data-root', type=str, required=True)
-    parser.add_argument('--labels', type=str, default=None)
-    parser.add_argument('--img-size', type=int, default=128)
-    parser.add_argument('--patch-size', type=int, default=16)
-    parser.add_argument('--embed-dim', type=int, default=256)
-    parser.add_argument('--encoder-depth', type=int, default=8)
-    parser.add_argument('--encoder-heads', type=int, default=8)
-    parser.add_argument('--decoder-dim', type=int, default=256)
-    parser.add_argument('--decoder-depth', type=int, default=4)
-    parser.add_argument('--mask-ratio', type=float, default=0.75)
-    parser.add_argument('--batch-size', type=int, default=64)
-    parser.add_argument('--epochs', type=int, default=20)
-    parser.add_argument('--lr', type=float, default=1e-3)
-    parser.add_argument('--num-classes', type=int, default=5)
-    parser.add_argument('--pretrain', action='store_true')
-    parser.add_argument('--finetune', action='store_true')
-    parser.add_argument('--pretrained', type=str, default=None, help='Path to pretrained MAE checkpoint')
-    parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu')
-    parser.add_argument('--out-dir', type=str, default='./checkpoints')
-    args = parser.parse_args()
-
-    os.makedirs(args.out_dir, exist_ok=True)
-    train_t, val_t = get_transforms(args.img_size)
-
-    dataset = MMDataset(args.data_root, labels_csv=args.labels, transform=train_t)
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True, num_workers=0, pin_memory=True, collate_fn=patient_collate_fn)
