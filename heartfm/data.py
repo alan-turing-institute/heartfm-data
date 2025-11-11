@@ -81,7 +81,9 @@ class MMDataset(Dataset):
                 slice_indices = sorted(random.sample(slice_indices, self.sample_slices))
 
             patient_id = p[0]
-            self.patient_slices[patient_id] = []
+
+            if patient_id not in self.patient_slices:
+                self.patient_slices[patient_id] = []
             for s in slice_indices:
                 self.patient_slices[patient_id].append((str(p[1]), int(s), int(saxis)))
 
