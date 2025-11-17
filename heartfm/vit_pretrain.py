@@ -75,11 +75,11 @@ def main():
         best_loss = 1e9
         for epoch in range(1, args.epochs + 1):
             print(f'Pretrain Epoch {epoch}/{args.epochs}')
-            loss = pretrain_one_epoch(mae, loader, optim, device, args.patch_size)
+            loss = pretrain_one_epoch(mae, loader, optim, device, args.patch_size,save_path=os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_training'))
             print(f'  pretrain loss: {loss:.6f}')
 
             # Evaluate on the testing set
-            test_loss = evaluate(mae, test_loader, device, args.patch_size, save_path=os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}.png'))
+            test_loss = evaluate(mae, test_loader, device, args.patch_size, save_path=os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_testing'))
             print(f'  test loss: {test_loss:.6f}')
 
             chk = {'epoch': epoch, 'model_state': mae.state_dict(), 'training loss': loss, 'test loss': test_loss}
