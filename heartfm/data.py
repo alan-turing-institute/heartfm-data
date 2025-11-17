@@ -53,7 +53,7 @@ class MMDataset(Dataset):
         # Collect all frame files under each patient
         self.vol_paths = []
         for patient_dir in self.patient_dirs:
-           frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
+            frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
            #frame_files = [p for p in patient_dir.glob("*_frame01.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
             for f in frame_files:
                 self.vol_paths.append((patient_dir.name, f))
