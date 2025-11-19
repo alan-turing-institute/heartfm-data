@@ -46,29 +46,45 @@ def evaluate(model, loader, device, patch_size,save_path=None):
 
 
 
+def get_batch_random_patch_mask(
+    batch_size: int, n_patches: int, mask_ratio: float, device: torch.device
+) -> torch.Tensor:
+    """Get a per-sample random mask for a tensor of shape (batch, n_patches, emb_dim).
 
-# ---------------------- Masking utilities ----------------------
-def random_masking(x, mask_ratio, mask=None):
-    # x: B, N, C (N = num_patches, C = embed_dim)
-    B, N, C = x.shape
-    grid_size = int(N**0.5)  # Assuming patches form a square grid
-    len_keep = int(N * (1 - mask_ratio))
+    Per-sample shuffling is done by argsort random noise.
 
-    if mask is None:
-        # Generate a random mask for the 2D grid
-        mask = torch.ones(B, grid_size, grid_size, device=x.device)
-        indices = torch.randperm(N, device=x.device)[:len_keep]
-        for b in range(B):
-            # Randomly select patches to keep
-            mask[b].view(-1)[indices] = 0  # Set unmasked patches to 0
+    https://github.com/EPFL-VILAB/MultiMAE/blob/66910f5b5ba236f5e731883db85fe4f24ee01106/multimae/multimae.py#L164
 
-        mask = mask.view(B, -1)  # Flatten the mask back to 1D
+    Args:
+        batch_size: batch size.
+        n_patches: number of patches in total.
+        mask_ratio: ratio of patches to remove, in [0, 1]. For each sample in the batch, ratio is the same.
+        device: device to store the results.
 
-    ids_restore = torch.argsort(mask, dim=1)
-    ids_keep = torch.nonzero(mask == 0, as_tuple=True)[1].view(B, len_keep)
+    Returns:
+        mask: binary mask, (batch, n_patches), 0 is keep, 1 is remove.
+    """
+    if mask_ratio < 0:
+        raise ValueError(f"mask_ratio must be positive, got {mask_ratio}.")
+    if mask_ratio == 0:
+        return torch.zeros((batch_size, n_patches), dtype=torch.bool, device=device)
 
-    x_masked = torch.gather(x, dim=1, index=ids_keep.unsqueeze(-1).expand(-1, -1, C))
-    return x_masked, mask, ids_restore, ids_keep
+    # sort noise for each sample
+    noise = torch.rand(batch_size, n_patches, device=device)  # noise in [0, 1]
+    ids_shuffle = torch.argsort(noise, dim=1)  # ascend: small is keep, large is remove
+    ids_restore = torch.argsort(ids_shuffle, dim=1)
+
+    # generate the binary mask: 0 is keep, 1 is remove
+    n_keep = int(n_patches * (1 - mask_ratio))
+    mask = torch.ones([batch_size, n_patches], device=device, dtype=torch.bool)
+    mask[:, :n_keep] = 0
+
+    # unshuffle to get the binary mask
+    mask = torch.gather(mask, dim=1, index=ids_restore)
+    return mask
+
+
+
 
 
 import matplotlib.pyplot as plt
