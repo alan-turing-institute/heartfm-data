@@ -26,7 +26,7 @@ import os
 import argparse
 from tqdm import tqdm
 import torch
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset, DataLoader, RandomSampler, SequentialSampler
 from data import MMDataset, get_transforms, patient_collate_fn
 from utils import pretrain_one_epoch, evaluate
 from mae_model import MAE
@@ -35,7 +35,7 @@ from mae_model import MAE
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--data-root', type=str, required=True)
-    parser.add_argument('--img-size', type=int, default=128)
+    parser.add_argument('--img-size', type=int, default=192)
     parser.add_argument('--patch-size', type=int, default=16)
     parser.add_argument('--embed-dim', type=int, default=256)
     parser.add_argument('--encoder-depth', type=int, default=8)
@@ -57,11 +57,15 @@ def main():
     train_t, val_t = get_transforms(args.img_size)
 
     dataset = MMDataset(args.data_root+'/train', transform=train_t)
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True, num_workers=0, pin_memory=True, collate_fn=patient_collate_fn)
+
+    sampler = RandomSampler(dataset)
+    loader = DataLoader(dataset, batch_size=args.batch_size, num_workers=0, pin_memory=True, collate_fn=patient_collate_fn,sampler=sampler)
 
     # Prepare testing DataLoader
     test_dataset = MMDataset(args.data_root+'/test',  transform=val_t)
-    test_loader = DataLoader(test_dataset, batch_size=args.batch_size, shuffle=False, num_workers=0, pin_memory=True, collate_fn=patient_collate_fn)
+    sampler_test = SequentialSampler(test_dataset)
+    test_loader = DataLoader(test_dataset, batch_size=args.batch_size, num_workers=0, pin_memory=True, collate_fn=patient_collate_fn,sampler=sampler_test)
+
 
     device = torch.device(args.device)
 
@@ -69,17 +73,24 @@ def main():
     if args.pretrain:
         mae = MAE(img_size=args.img_size, patch_size=args.patch_size, in_chans=1, embed_dim=args.embed_dim,
                   encoder_depth=args.encoder_depth, encoder_heads=args.encoder_heads,
-                  decoder_dim=args.decoder_dim, decoder_depth=args.decoder_depth, mask_ratio=args.mask_ratio).to(device)
+                  decoder_dim=args.decoder_dim, decoder_depth=args.decoder_depth, mask_ratio=args.mask_ratio,device=device).to(device)
         optim = torch.optim.AdamW(mae.parameters(), lr=args.lr)
 
         best_loss = 1e9
         for epoch in range(1, args.epochs + 1):
             print(f'Pretrain Epoch {epoch}/{args.epochs}')
-            loss = pretrain_one_epoch(mae, loader, optim, device, args.patch_size,save_path=os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_training'))
+            ## only visualize reconstructions every 10 epochs
+            if epoch % 10 == 0:
+                save_file_training = os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_training')
+                save_file_testing = os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_testing')
+            else:
+                save_file_training = None
+                save_file_testing = None
+            loss = pretrain_one_epoch(mae, loader, optim, device, args.patch_size,save_path=save_file_training)
             print(f'  pretrain loss: {loss:.6f}')
 
             # Evaluate on the testing set
-            test_loss = evaluate(mae, test_loader, device, args.patch_size, save_path=os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_testing'))
+            test_loss = evaluate(mae, test_loader, device, args.patch_size, save_path=save_file_testing)
             print(f'  test loss: {test_loss:.6f}')
 
             chk = {'epoch': epoch, 'model_state': mae.state_dict(), 'training loss': loss, 'test loss': test_loss}
