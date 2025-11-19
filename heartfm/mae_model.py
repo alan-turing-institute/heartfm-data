@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from utils import get_batch_random_patch_mask
+from heartfm.utils import get_batch_random_patch_mask
 # ---------------------- MAE model wrapper ----------------------
 class MAE(nn.Module):
     def __init__(self, img_size=128, patch_size=16, in_chans=1, embed_dim=768, encoder_depth=12, encoder_heads=12,

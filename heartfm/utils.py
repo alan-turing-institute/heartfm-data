@@ -1,5 +1,5 @@
 # ---------------------- Training loops ----------------------
-from loss import mae_reconstruction_loss
+from heartfm.loss import mae_reconstruction_loss
 import torch
 def pretrain_one_epoch(model, loader, optimizer, device, patch_size, save_path=None):
     model.train()
