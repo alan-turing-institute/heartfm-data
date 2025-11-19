@@ -76,6 +76,14 @@ def main():
                   decoder_dim=args.decoder_dim, decoder_depth=args.decoder_depth, mask_ratio=args.mask_ratio,device=device).to(device)
         optim = torch.optim.AdamW(mae.parameters(), lr=args.lr)
 
+        import matplotlib.pyplot as plt
+
+        # Initialize lists to store losses
+        train_losses = []
+        test_losses = []
+
+        # Create a figure for the plot
+        plt.figure(figsize=(10, 6))
         best_loss = 1e9
         for epoch in range(1, args.epochs + 1):
             print(f'Pretrain Epoch {epoch}/{args.epochs}')
@@ -88,16 +96,33 @@ def main():
                 save_file_testing = None
             loss = pretrain_one_epoch(mae, loader, optim, device, args.patch_size,save_path=save_file_training)
             print(f'  pretrain loss: {loss:.6f}')
+            train_losses.append(loss)
 
             # Evaluate on the testing set
             test_loss = evaluate(mae, test_loader, device, args.patch_size, save_path=save_file_testing)
             print(f'  test loss: {test_loss:.6f}')
+            test_losses.append(test_loss)
+
 
             chk = {'epoch': epoch, 'model_state': mae.state_dict(), 'training loss': loss, 'test loss': test_loss}
             torch.save(chk, os.path.join(args.out_dir, f'mae_epoch{epoch}.pt'))
             if loss < best_loss:
                 best_loss = loss
                 torch.save(chk, os.path.join(args.out_dir, 'mae_pretrained.pt'))
+
+            # Update the plot
+            plt.clf()  # Clear the current figure
+            plt.plot(range(1, epoch + 1), train_losses, label='Training Loss', color='blue')
+            plt.plot(range(1, epoch + 1), test_losses, label='Testing Loss', color='orange')
+            plt.xlabel('Epoch')
+            plt.ylabel('Loss')
+            plt.title('Training and Testing Loss Over Epochs')
+            plt.legend()
+            plt.grid(False)
+
+            # Save the plot to disk
+            plot_path = os.path.join(args.out_dir, 'loss_plot.png')
+            plt.savefig(plot_path)
         print('Finished MAE pretraining. Best loss:', best_loss)
 
 
