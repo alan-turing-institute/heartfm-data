@@ -51,18 +51,18 @@ def get_transforms(
     train_transforms = [
         RandAdjustContrast(prob=prob, gamma=gamma),
         RandAdjustContrast(prob=prob),
-        ScaleIntensity(),
         RandAffine(
-            mode="bilinear",
-            prob=prob,
-            rotate_range=tuple(r / 180 * np.pi for r in rotate_range),
-            translate_range=translate_range,
-            scale_range=scale_range,
+           mode="bilinear",
+           prob=prob,
+           rotate_range=tuple(r / 180 * np.pi for r in rotate_range),
+           translate_range=translate_range,
+           scale_range=scale_range,
             padding_mode="zeros",
-            lazy=True,
+           lazy=True,
         ),
         RandSpatialCrop(roi_size=patch_size, lazy=True),
-        SpatialPad(spatial_size=patch_size, method="end", lazy=True),
+    ScaleIntensity(),
+    SpatialPad(spatial_size=patch_size, method="end", lazy=True),
     ]
 
     val_transforms = [
