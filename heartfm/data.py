@@ -4,12 +4,22 @@ import torch.nn.functional as F
 import pandas as pd
 # mmms2_frame_data.py
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Sequence
 import nibabel as nib
 import numpy as np
 import torch
 from torch.utils.data import Dataset
 import random
+from monai.transforms import (
+    Compose,
+    RandAdjustContrast,
+    RandAffine,
+    RandGaussianNoise,
+    RandSpatialCrop,
+    ScaleIntensity,
+    SpatialPad,
+    Transform,
+)
 
 def patient_collate_fn(batch):
     # Batch is a list of (imgs, labels) tuples
@@ -17,24 +27,51 @@ def patient_collate_fn(batch):
     imgs = torch.cat(batch, dim=0)  # Concatenate all images
     return imgs
 
-def get_transforms(img_size):
-    def train_transform(tensor):
-        tensor = F.interpolate(tensor.unsqueeze(0), size=(img_size, img_size), mode='bilinear', align_corners=False).squeeze(0)
-        if random.random() > 0.5:
-            tensor = tensor.flip(-1)
-        if random.random() > 0.5:
-            tensor = tensor.flip(-2)
-        mean = tensor.mean(); std = tensor.std()
-        if std.item() < 1e-6: std = 1.0
-        tensor = (tensor - mean) / (std + 1e-6)
-        return tensor
-    def val_transform(tensor):
-        tensor = F.interpolate(tensor.unsqueeze(0), size=(img_size, img_size), mode='bilinear', align_corners=False).squeeze(0)
-        mean = tensor.mean(); std = tensor.std()
-        if std.item() < 1e-6: std = 1.0
-        tensor = (tensor - mean) / (std + 1e-6)
-        return tensor
-    return train_transform, val_transform
+def get_transforms(
+    patch_size: int,
+    rotate_range: tuple[float, float] = [0, 0, 180],
+    translate_range: Sequence[tuple[float, float] | float] | float | None =  [60, 60, 0],
+    scale_range:  float = 0.2,
+    prob: float = 0.5,
+    gamma:  tuple[float, float] | float = (0.5, 1.5)) -> tuple[Transform, Transform]:
+    """Get the data augmentation transforms for classification and regression.
+
+    Args:
+        patch_size: Patch size for the view.
+        rotate_range: Rotation range (in degrees).
+        translate_range: Translation range for augmentation.
+        scale_range: Scaling range for augmentation.
+        prob: Probability for applying augmentations.
+        gamma: Gamma value for contrast adjustment.
+
+    Returns:
+        train_transforms: Transforms for training.
+        val_transforms: Transforms for validation.
+    """
+    train_transforms = [
+        RandAdjustContrast(prob=prob, gamma=gamma),
+        RandAdjustContrast(prob=prob),
+        ScaleIntensity(),
+        RandAffine(
+            mode="bilinear",
+            prob=prob,
+            rotate_range=tuple(r / 180 * np.pi for r in rotate_range),
+            translate_range=translate_range,
+            scale_range=scale_range,
+            padding_mode="zeros",
+            lazy=True,
+        ),
+        RandSpatialCrop(roi_size=patch_size, lazy=True),
+        SpatialPad(spatial_size=patch_size, method="end", lazy=True),
+    ]
+
+    val_transforms = [
+        ScaleIntensity(),
+        SpatialPad(spatial_size=patch_size, method="end", lazy=True),
+    ]
+
+    return Compose(train_transforms), Compose(val_transforms)
+
 
 class MMDataset(Dataset):
     """Loads M&M NIfTI volumes and returns 2D short-axis slices.
@@ -53,8 +90,8 @@ class MMDataset(Dataset):
         # Collect all frame files under each patient
         self.vol_paths = []
         for patient_dir in self.patient_dirs:
-            frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
-           #frame_files = [p for p in patient_dir.glob("*_frame01.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
+            #frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
+            frame_files = [p for p in patient_dir.glob("*_frame0*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
             for f in frame_files:
                 self.vol_paths.append((patient_dir.name, f))
 
