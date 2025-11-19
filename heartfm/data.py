@@ -90,8 +90,8 @@ class MMDataset(Dataset):
         # Collect all frame files under each patient
         self.vol_paths = []
         for patient_dir in self.patient_dirs:
-            #frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
-            frame_files = [p for p in patient_dir.glob("*_frame0*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
+            frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
+            #frame_files = [p for p in patient_dir.glob("*_frame01.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
             for f in frame_files:
                 self.vol_paths.append((patient_dir.name, f))
 
@@ -118,7 +118,9 @@ class MMDataset(Dataset):
             if self.sample_slices and self.sample_slices < num_slices:
                 slice_indices = sorted(random.sample(slice_indices, self.sample_slices))
 
-            patient_id = p[0]
+            frame = str(p[1]).split(".")[0].split("_")[-1]
+            ## making data independent at the frame level
+            patient_id = p[0]+"_"+frame
 
             if patient_id not in self.patient_slices:
                 self.patient_slices[patient_id] = []
