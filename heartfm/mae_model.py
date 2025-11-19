@@ -1,10 +1,10 @@
 import torch
 import torch.nn as nn
-from utils import random_masking
+from utils import get_batch_random_patch_mask
 # ---------------------- MAE model wrapper ----------------------
 class MAE(nn.Module):
     def __init__(self, img_size=128, patch_size=16, in_chans=1, embed_dim=768, encoder_depth=12, encoder_heads=12,
-                 decoder_dim=512, decoder_depth=4, mask_ratio=0.75):
+                 decoder_dim=512, decoder_depth=4, mask_ratio=0.75, device=None):
         super().__init__()
         self.patch_embed = PatchEmbed(img_size=img_size, patch_size=patch_size, in_chans=in_chans, embed_dim=embed_dim)
         num_patches = self.patch_embed.num_patches
@@ -17,49 +17,110 @@ class MAE(nn.Module):
         self.decoder = MAEDecoder(embed_dim=embed_dim, decoder_dim=decoder_dim, num_patches=num_patches, patch_size=patch_size, in_chans=in_chans, out_chans=in_chans)
         nn.init.trunc_normal_(self.decoder_pos_embed, std=0.02)
         nn.init.trunc_normal_(self.mask_token, std=0.02)
+        self.device = device
 
-    def forward(self, imgs):
-        # imgs: B, C, H, W
-        x = self.patch_embed(imgs)  # B, N, C
-        B, N, Cdim = x.shape
-        x_vis, mask, ids_restore, ids_keep = random_masking(x, self.mask_ratio)
-        # encode visible
-        # We need to insert cls token handling in encoder; but encoder returns cls token output when provided full tokens
-        # To reuse encoder as-is, we temporarily reconstruct a full sequence where masked positions are removed and a dummy cls token added
-        # Simpler approach: use encoder.patch_embed directly followed by encoder blocks but without cls token for visible tokens
-        # We'll call encoder.blocks on sequence with a prepended cls token and visible tokens in their kept order
-        # Build input for encoder: cls + visible tokens
-        cls_token = self.encoder.cls_token.expand(B, -1, -1)
-        enc_input = torch.cat([cls_token, x_vis], dim=1)
-        # add pos_embed corresponding to cls and kept positions
-        # We index encoder.pos_embed to keep cls and the kept patch positions (ids_keep)
-        # encoder.pos_embed: 1, N+1, C
-        pos_embed = self.encoder.pos_embed
-        # gather pos for kept indices
-        pos_keep = torch.gather(pos_embed[:, 1:, :].expand(B, -1, -1), dim=1, index=ids_keep.unsqueeze(-1).expand(-1, -1, Cdim))
-        pos_cls = pos_embed[:, :1, :].expand(B, -1, -1)
-        enc_input = enc_input + torch.cat([pos_cls, pos_keep], dim=1)
-        enc_input = self.encoder.pos_drop(enc_input)
-        for blk in self.encoder.blocks:
-            enc_input = blk(enc_input)
-        enc_input = self.encoder.norm(enc_input)
-        # remove cls token and use patch tokens
-        enc_patches = enc_input[:, 1:, :]
-        # prepare decoder input: we need to put encoded visible tokens back to original positions and fill masked slots with mask token
-        B, L_vis, D = enc_patches.shape
-        # create placeholders
-        recon_tokens = torch.zeros(B, N, D, device=imgs.device)
-        # place visible tokens into recon_tokens at ids_keep positions
-        recon_tokens.scatter_(1, ids_keep.unsqueeze(-1).expand(-1, -1, D), enc_patches)
-        # fill masked positions with mask token
-        mask_tokens = self.mask_token.expand(B, N, D)
-        recon_tokens = torch.where(mask.unsqueeze(-1).bool(), mask_tokens, recon_tokens)
-        # add decoder pos embed
-        recon_tokens = recon_tokens + self.decoder_pos_embed
-        # pass through decoder (we could only select masked tokens too, but keep simple: decode all)
-        decoded = self.decoder(recon_tokens)
-        # decoded: B, N, patch_px
-        return decoded, mask
+    def forward(self, images):
+        """
+        Forward pass for the Masked Autoencoder (MAE) model.
+
+        Args:
+            images (torch.Tensor): Input images of shape (B, C, H, W), where
+                                   B = batch size, C = channels, H = height, W = width.
+
+        Returns:
+            decoded (torch.Tensor): Reconstructed patches of shape (B, N, patch_px).
+            mask (torch.Tensor): Binary mask indicating which patches were masked.
+        """
+        # Step 1: Patch embedding
+        # Convert input images into patch embeddings of shape (B, N, C_embed),
+        # where N = number of patches, C_embed = embedding dimension.
+        patch_embeddings = self.patch_embed(images)
+        batch_size, num_patches, embed_dim = patch_embeddings.shape
+
+        # Step 2: Generate random binary mask
+        # Mask determines which patches are visible (0) and which are masked (1).
+        mask = get_batch_random_patch_mask(batch_size, num_patches, self.mask_ratio, device=self.device)
+
+        # Step 3: Apply mask to patch embeddings
+        # Extract visible patches and compute indices for restoring original order.
+        visible_patches, restore_indices, keep_indices = self.apply_mask(patch_embeddings, mask)
+
+        # Step 4: Prepare input for the encoder
+        # Add a classification (cls) token to the visible patches.
+        cls_token = self.encoder.cls_token.expand(batch_size, -1, -1)
+        encoder_input = torch.cat([cls_token, visible_patches], dim=1)
+
+        # Add positional embeddings for the cls token and visible patches.
+        positional_embeddings = self.encoder.pos_embed
+        visible_pos_embed = torch.gather(
+            positional_embeddings[:, 1:, :].expand(batch_size, -1, -1),
+            dim=1,
+            index=keep_indices.unsqueeze(-1).expand(-1, -1, embed_dim),
+        )
+        cls_pos_embed = positional_embeddings[:, :1, :].expand(batch_size, -1, -1)
+        encoder_input += torch.cat([cls_pos_embed, visible_pos_embed], dim=1)
+
+        # Apply dropout to positional embeddings.
+        encoder_input = self.encoder.pos_drop(encoder_input)
+
+        # Step 5: Pass through the encoder
+        for block in self.encoder.blocks:
+            encoder_input = block(encoder_input)
+        encoder_output = self.encoder.norm(encoder_input)
+
+        # Step 6: Extract encoded patch tokens (excluding cls token)
+        encoded_patches = encoder_output[:, 1:, :]
+
+        # Step 7: Prepare input for the decoder
+        # Create a placeholder for all patches (masked + visible).
+        decoder_input = torch.zeros(batch_size, num_patches, embed_dim, device=images.device)
+
+        # Place encoded visible patches back into their original positions.
+        decoder_input.scatter_(
+            1, keep_indices.unsqueeze(-1).expand(-1, -1, embed_dim), encoded_patches
+        )
+
+        # Fill masked positions with the mask token.
+        mask_tokens = self.mask_token.expand(batch_size, num_patches, embed_dim)
+        decoder_input = torch.where(mask.unsqueeze(-1).bool(), mask_tokens, decoder_input)
+
+        # Add positional embeddings for the decoder.
+        decoder_input += self.decoder_pos_embed
+
+        # Step 8: Pass through the decoder
+        # Decode all patches (both masked and visible).
+        decoded_patches = self.decoder(decoder_input)
+
+        # Return the reconstructed patches and the mask.
+        return decoded_patches, mask
+
+    def apply_mask(self, patches, mask):
+        """
+        Apply the mask to the patches.
+
+        Args:
+            patches: Tensor of shape (B, N, D), where B is the batch size,
+                     N is the number of patches, and D is the embedding dimension.
+            mask: Binary mask of shape (B, N), where 0 indicates keep and 1 indicates remove.
+
+        Returns:
+            masked_patches: Masked patches of shape (B, N_visible, D).
+            ids_restore: Indices to restore the original order of patches.
+            ids_keep: Indices of the patches that are kept (unmasked).
+        """
+        B, N, D = patches.shape
+        # Get the indices to keep (where mask == 0)
+        ids_keep = torch.nonzero(mask == 0, as_tuple=True)[1].view(B, -1)
+
+        # Gather the visible patches based on the mask
+        masked_patches = torch.gather(patches, dim=1, index=ids_keep.unsqueeze(-1).expand(-1, -1, D))
+
+        # Generate the indices to restore the original order
+        ids_restore = torch.argsort(
+            torch.cat([ids_keep, torch.nonzero(mask == 1, as_tuple=True)[1].view(B, -1)], dim=1), dim=1
+        )
+
+        return masked_patches, ids_restore, ids_keep
 
 
 # ---------------------- Vision Transformer encoder  ----------------------
