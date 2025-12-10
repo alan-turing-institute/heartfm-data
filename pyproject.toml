@@ -19,6 +19,7 @@ dependencies = [
     "omegaconf",
     "safetensors",
     "timm",
+    "einops",
     "CineMA @ git+https://github.com/mathpluscode/CineMA"
 ]
 
