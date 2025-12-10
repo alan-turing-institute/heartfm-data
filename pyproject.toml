@@ -14,7 +14,8 @@ dependencies = [
     "SimpleITK",
     "monai",
     "Pyyaml",
-    "matplotlib"
+    "matplotlib",
+    "CineMA @ git+https://github.com/mathpluscode/CineMA"
 ]
 
 [project.optional-dependencies]
