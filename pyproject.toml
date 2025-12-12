@@ -20,7 +20,8 @@ dependencies = [
     "safetensors",
     "timm",
     "einops",
-    "CineMA @ git+https://github.com/mathpluscode/CineMA"
+    "CineMA @ git+https://github.com/mathpluscode/CineMA",
+    "tensorboard"
 ]
 
 [project.optional-dependencies]

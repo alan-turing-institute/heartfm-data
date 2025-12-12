@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from csv import reader
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -164,7 +165,11 @@ class MMDataset(Dataset):
     
 def get_dataloader(config: DictConfig) -> None:
     """Get the dataloaders."""
-    data_dir = Path(__file__).parent.parent.parent.parent.resolve() / "data" / "mnms" / "camila" / "training"
+
+    data_dir = Path(os.environ.get(
+        "MNM_DATA_DIR", 
+        Path(__file__).parent.parent.parent.parent.resolve() / "data" / "mnms" / "camila" / "training")
+        )
     sax_paths = [f for f in data_dir.glob("**/*.nii.gz") if not str(f).endswith("_gt.nii.gz")]
     
     transform = Compose(  
