@@ -163,21 +163,35 @@ class MMDataset(Dataset):
     # def load_nifti(path: Path) -> np.ndarray:
     #     """Load a NIfTI file as float32 numpy array."""
     #     return nib.load(str(path)).get_fdata(dtype=np.float32)
-    
-def get_dataloader(config: DictConfig) -> None:
-    """Get the dataloaders."""
 
-    data_dir = Path(os.environ.get(
-        "MNM_DATA_DIR", 
-        Path(__file__).parent.parent.parent.parent.resolve() / "data" / "mnms" / "camila" / "training")
+
+def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
+    """Get the dataloader for train or test split.
+    
+    Args:
+        config: configuration
+        split: either 'train' or 'test'
+    """
+    if split == "train":
+        data_dir = Path(os.environ.get(
+            "MNM_DATA_DIR", 
+            Path(__file__).parent.parent.parent.parent.resolve() / "data" / "mnms" / "camila" / "training")
         )
+    elif split == "test":
+        data_dir = Path(os.environ.get(
+            "MNM_TEST_DATA_DIR", 
+            Path(__file__).parent.parent.parent.parent.resolve() / "data" / "mnms" / "camila" / "testing")
+        )
+    else:
+        raise ValueError(f"Unknown split: {split}")
+    
     sax_paths = [f for f in data_dir.glob("**/*.nii.gz") if not str(f).endswith("_gt.nii.gz")]
     
     transform = Compose(  
         [
             RandZoomd(
                 keys=["sax"],
-                prob=config.transform.prob,
+                prob=config.transform.prob if split == "train" else 0.0,  # No augmentation for test
                 mode="trilinear",
                 padding_mode="constant",
                 lazy=False,
@@ -197,7 +211,7 @@ def get_dataloader(config: DictConfig) -> None:
         dataset=dataset,
         sampler=sampler,
         batch_size=config.train.batch_size,
-        drop_last=True,
+        drop_last=True if split == "train" else False,
         pin_memory=True,
         num_workers=config.train.n_workers,
     )
@@ -287,6 +301,52 @@ def pretrain_one_epoch(
         logger.info(f"Metrics: {metrics}.")
 
 
+def evaluate_one_epoch(
+    model: CineMA,
+    dataloader: DataLoader,
+    device: torch.device,
+    amp_dtype: torch.dtype,
+    enc_mask_ratio: float,
+) -> dict:
+    """Evaluate model on test/validation set.
+
+    Args:
+        model: model.
+        dataloader: dataloader.
+        device: device.
+        amp_dtype: dtype for automatic mixed precision.
+        enc_mask_ratio: encoder mask ratio.
+
+    Returns:
+        Dictionary of averaged metrics.
+    """
+    model.eval()
+    total_loss = 0.0
+    all_metrics = {}
+    n_batches = 0
+    
+    with torch.no_grad():
+        for i, batch in enumerate(dataloader):
+            with torch.autocast("cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()):
+                loss, _, _, metrics = model({k: v.to(device) for k, v in batch.items()}, enc_mask_ratio)
+            
+            if not torch.isnan(loss).any():
+                total_loss += loss.item()
+                n_batches += 1
+                
+                for k, v in metrics.items():
+                    if k not in all_metrics:
+                        all_metrics[k] = 0.0
+                    all_metrics[k] += v.item()
+    
+    # Average metrics
+    avg_metrics = {k: v / n_batches for k, v in all_metrics.items()} if n_batches > 0 else {}
+    avg_metrics["loss"] = total_loss / n_batches if n_batches > 0 else float('nan')
+    
+    model.train()
+    return avg_metrics
+
+
 @hydra.main(version_base=None, config_path="", config_name="pretrain")
 def run(config: DictConfig) -> None:
     """Launch pre-training."""
@@ -300,17 +360,25 @@ def run(config: DictConfig) -> None:
     tb_dir.mkdir(parents=True, exist_ok=True)
     writer = SummaryWriter(log_dir=str(tb_dir))
     
+    # Create metrics log file
+    metrics_log_path = Path(config.logging.dir) / "metrics.txt"
+    
     logger.info(f"Using device {device} with AMP dtype {amp_dtype}.")   
     logger.info(f"Config: {config}.")
     logger.info(f"TensorBoard logs will be saved to {tb_dir}.")
+    logger.info(f"Metrics log will be saved to {metrics_log_path}.")
 
-    dataloader = get_dataloader(config)
+    train_dataloader = get_dataloader(config, split="train")
+    test_dataloader = get_dataloader(config, split="test")
+    logger.info(f"Train dataset size: {len(train_dataloader.dataset)}, batches: {len(train_dataloader)}")
+    logger.info(f"Test dataset size: {len(test_dataloader.dataset)}, batches: {len(test_dataloader)}")
+    
     model = get_model(config)
     model.to(device)
     
     # Add model graph to TensorBoard
     try:
-        sample_batch = next(iter(dataloader))
+        sample_batch = next(iter(train_dataloader))
         sample_input = {k: v.to(device) for k, v in sample_batch.items()}
         writer.add_graph(model, input_to_model=(sample_input, config.train.enc_mask_ratio))
         logger.info("Model graph added to TensorBoard.")
@@ -321,12 +389,19 @@ def run(config: DictConfig) -> None:
     optimizer = torch.optim.AdamW(param_groups, lr=config.train.lr, betas=config.train.betas)
     loss_scaler = GradScaler()
 
+    # Write metrics header
+    with open(metrics_log_path, "w") as f:
+        f.write("epoch,split,loss,grad_norm,lr\n")
+
     model.train(True)
     for epoch in range(config.train.n_epochs):
         optimizer.zero_grad()
+        logger.info(f"Starting epoch {epoch}/{config.train.n_epochs}")
+        
+        # Training
         pretrain_one_epoch(
             model=model,
-            dataloader=dataloader,
+            dataloader=train_dataloader,
             optimizer=optimizer,
             loss_scaler=loss_scaler,
             device=device,
@@ -335,7 +410,27 @@ def run(config: DictConfig) -> None:
             epoch=epoch,
             writer=writer,
         )
-
+        
+        # Evaluation on test set
+        logger.info(f"Evaluating on test set after epoch {epoch}")
+        test_metrics = evaluate_one_epoch(
+            model=model,
+            dataloader=test_dataloader,
+            device=device,
+            amp_dtype=amp_dtype,
+            enc_mask_ratio=config.train.enc_mask_ratio,
+        )
+        
+        # Log test metrics to TensorBoard
+        for metric_name, metric_value in test_metrics.items():
+            writer.add_scalar(f"test/{metric_name}", metric_value, epoch)
+        
+        # Log test metrics to file and console
+        logger.info(f"Epoch {epoch} Test Metrics: {test_metrics}")
+        with open(metrics_log_path, "a") as f:
+            f.write(f"{epoch},test,{test_metrics.get('loss', 'nan')},,,\n")
+        
+        # Save checkpoint
         ckpt_path = ckpt_dir / f"ckpt_{epoch}.safetensors"
         save_file(model.state_dict(), ckpt_path)
         logger.info(f"Saved checkpoint of epoch {epoch} at {ckpt_path}.")
