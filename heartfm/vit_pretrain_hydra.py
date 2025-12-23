@@ -1,0 +1,239 @@
+"""
+Vision Transformer training script with Hydra configuration
+
+This version uses Hydra for configuration management, similar to cinema_scripts/pretrain.py.
+
+Features:
+- Loads M&M NIfTI volumes and returns 2D short-axis slices.
+- Implements a Vision Transformer encoder (from-scratch) and a lightweight decoder for MAE.
+- Mask generator that randomly masks a fraction of patches per image.
+- Pretraining loop that reconstructs pixel values of masked patches (MSE loss) — foundation-stage.
+- Checkpointing for pretrained model.
+- TensorBoard logging for training dynamics and computation graph.
+- Hydra configuration management.
+
+Dependencies:
+torch, torchvision, numpy, nibabel, pandas, tqdm, tensorboard, hydra-core, omegaconf
+
+Run example (pretrain):
+python vit_pretrain_hydra.py data.root=/path/to/mnm train.epochs=50 train.batch_size=256
+"""
+
+import os
+import logging
+from pathlib import Path
+import torch
+from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
+from torch.utils.tensorboard import SummaryWriter
+import hydra
+from omegaconf import DictConfig, OmegaConf
+import matplotlib.pyplot as plt
+import matplotlib.image as mpimg
+
+from data import MMDataset, get_transforms, patient_collate_fn
+from utils import pretrain_one_epoch, evaluate
+from mae_model import MAE
+
+logger = logging.getLogger(__name__)
+
+
+@hydra.main(version_base=None, config_path="", config_name="vit_pretrain_config")
+def run(config: DictConfig) -> None:
+    """Launch pre-training with Hydra configuration."""
+    
+    # Set random seed
+    torch.manual_seed(config.seed)
+    
+    # Setup directories
+    out_dir = Path(config.logging.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    recon_dir = out_dir / "recon"
+    recon_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Initialize TensorBoard writer
+    tb_dir = Path(config.logging.log_dir)
+    tb_dir.mkdir(parents=True, exist_ok=True)
+    writer = SummaryWriter(log_dir=str(tb_dir))
+    
+    logger.info(f"Output directory: {out_dir}")
+    logger.info(f"TensorBoard logs: {tb_dir}")
+    logger.info(f"Configuration:\n{OmegaConf.to_yaml(config)}")
+    
+    # Setup device
+    if config.train.device == 'cuda' and torch.cuda.is_available():
+        device = torch.device('cuda')
+    else:
+        device = torch.device('cpu')
+    logger.info(f"Using device: {device}")
+    
+    # Prepare data
+    train_t, val_t = get_transforms(config.data.img_size)
+    
+    train_dataset = MMDataset(
+        os.path.join(config.data.root, 'train'),
+        transform=train_t
+    )
+    train_sampler = RandomSampler(train_dataset)
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=config.train.batch_size,
+        num_workers=0,
+        pin_memory=True,
+        collate_fn=patient_collate_fn,
+        sampler=train_sampler
+    )
+    
+    test_dataset = MMDataset(
+        os.path.join(config.data.root, 'test'),
+        transform=val_t
+    )
+    test_sampler = SequentialSampler(test_dataset)
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=config.train.batch_size,
+        num_workers=0,
+        pin_memory=True,
+        collate_fn=patient_collate_fn,
+        sampler=test_sampler
+    )
+    
+    logger.info(f"Train dataset size: {len(train_dataset)}, batches: {len(train_loader)}")
+    logger.info(f"Test dataset size: {len(test_dataset)}, batches: {len(test_loader)}")
+    
+    # Initialize MAE model
+    mae = MAE(
+        img_size=config.data.img_size,
+        patch_size=config.model.patch_size,
+        in_chans=1,
+        embed_dim=config.model.embed_dim,
+        encoder_depth=config.model.encoder_depth,
+        encoder_heads=config.model.encoder_heads,
+        decoder_dim=config.model.decoder_dim,
+        decoder_depth=config.model.decoder_depth,
+        mask_ratio=config.model.mask_ratio,
+        device=device
+    ).to(device)
+    
+    # Log model graph to TensorBoard
+    try:
+        dummy_input = torch.randn(1, 1, config.data.img_size, config.data.img_size).to(device)
+        writer.add_graph(mae, dummy_input)
+        logger.info("Model graph logged to TensorBoard")
+    except Exception as e:
+        logger.warning(f"Could not log model graph: {e}")
+    
+    # Log hyperparameters
+    hparams = {
+        'img_size': config.data.img_size,
+        'patch_size': config.model.patch_size,
+        'embed_dim': config.model.embed_dim,
+        'encoder_depth': config.model.encoder_depth,
+        'encoder_heads': config.model.encoder_heads,
+        'decoder_dim': config.model.decoder_dim,
+        'decoder_depth': config.model.decoder_depth,
+        'mask_ratio': config.model.mask_ratio,
+        'batch_size': config.train.batch_size,
+        'learning_rate': config.train.lr,
+    }
+    writer.add_hparams(hparams, {})
+    
+    # Initialize optimizer
+    optimizer = torch.optim.AdamW(mae.parameters(), lr=config.train.lr)
+    
+    # Training loop
+    train_losses = []
+    test_losses = []
+    best_loss = float('inf')
+    
+    plt.figure(figsize=(10, 6))
+    
+    for epoch in range(1, config.train.epochs + 1):
+        logger.info(f'Pretrain Epoch {epoch}/{config.train.epochs}')
+        
+        # Determine if we should save reconstructions this epoch
+        save_recon = (epoch % config.logging.save_recon_every == 0)
+        save_file_training = str(recon_dir / f'reconstruction_epoch{epoch}_training') if save_recon else None
+        save_file_testing = str(recon_dir / f'reconstruction_epoch{epoch}_testing') if save_recon else None
+        
+        # Training
+        train_loss = pretrain_one_epoch(
+            mae, train_loader, optimizer, device,
+            config.model.patch_size, save_path=save_file_training
+        )
+        logger.info(f'  pretrain loss: {train_loss:.6f}')
+        train_losses.append(train_loss)
+        writer.add_scalar('Loss/train', train_loss, epoch)
+        
+        # Evaluation on test set
+        test_loss = evaluate(
+            mae, test_loader, device,
+            config.model.patch_size, save_path=save_file_testing
+        )
+        logger.info(f'  test loss: {test_loss:.6f}')
+        test_losses.append(test_loss)
+        writer.add_scalar('Loss/test', test_loss, epoch)
+        
+        # Log learning rate
+        writer.add_scalar('Learning_Rate', optimizer.param_groups[0]['lr'], epoch)
+        
+        # Log reconstruction images to TensorBoard
+        if save_recon and save_file_training:
+            try:
+                for i in range(2):
+                    img_path = f"{save_file_training}_image_{i}.png"
+                    if os.path.exists(img_path):
+                        img = mpimg.imread(img_path)
+                        writer.add_image(f'Reconstruction/train_image_{i}', img, epoch, dataformats='HWC')
+                    
+                    img_path_test = f"{save_file_testing}_image_{i}.png"
+                    if os.path.exists(img_path_test):
+                        img_test = mpimg.imread(img_path_test)
+                        writer.add_image(f'Reconstruction/test_image_{i}', img_test, epoch, dataformats='HWC')
+            except Exception as e:
+                logger.warning(f"Could not log reconstruction images: {e}")
+        
+        # Save checkpoint
+        checkpoint = {
+            'epoch': epoch,
+            'model_state': mae.state_dict(),
+            'training_loss': train_loss,
+            'test_loss': test_loss,
+            'config': OmegaConf.to_container(config, resolve=True)
+        }
+        torch.save(checkpoint, out_dir / f'mae_epoch{epoch}.pt')
+        
+        # Save best model
+        if train_loss < best_loss:
+            best_loss = train_loss
+            torch.save(checkpoint, out_dir / 'mae_pretrained.pt')
+            logger.info(f'  New best model saved with loss: {best_loss:.6f}')
+        
+        # Update loss plot
+        plt.clf()
+        plt.plot(range(1, epoch + 1), train_losses, label='Training Loss', color='blue')
+        plt.plot(range(1, epoch + 1), test_losses, label='Testing Loss', color='orange')
+        plt.xlabel('Epoch')
+        plt.ylabel('Loss')
+        plt.title('Training and Testing Loss Over Epochs')
+        plt.legend()
+        plt.grid(False)
+        plot_path = out_dir / 'loss_plot.png'
+        plt.savefig(plot_path)
+    
+    logger.info(f'Finished MAE pretraining. Best loss: {best_loss:.6f}')
+    
+    # Log final metrics
+    writer.add_hparams(
+        hparams,
+        {
+            'hparam/best_train_loss': best_loss,
+            'hparam/final_test_loss': test_losses[-1]
+        }
+    )
+    
+    # Close the TensorBoard writer
+    writer.close()
+
+
+if __name__ == '__main__':
+    run()  # pylint: disable=no-value-for-parameter
