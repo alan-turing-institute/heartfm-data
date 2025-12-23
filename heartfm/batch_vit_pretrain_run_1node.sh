@@ -31,14 +31,14 @@ python -m venv venv_a100
 source venv_a100/bin/activate
 echo $(which python)
 
-python -m pip install -r requirements.txt
+python -m pip install -e .
 
 # Set environment variables for data paths
-export MNM_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/mnms/camila/training
-export MNM_TEST_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/mnms/camila/testing
+export MNM_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/train
+export MNM_TEST_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/test
 
 # Run ViT pretraining
-python heartfm/vit_pretrain.py
+python heartfm/vit_pretrain.py --data-root /bask/projects/v/vjgo8416-heartfm/data/MnM_processed/ --epochs 2 --batch-size 2 --pretrain
 
 echo "--------------------------------------"
 echo "Job completed: ${SLURM_JOB_ID}"
