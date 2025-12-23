@@ -1,7 +1,7 @@
 seed: 0
 
 data:
-  root: ???  # Must be provided via command line or override
+  root: 'datasets/processed_camila/MnM'  # Must be provided via command line or override
   img_size: 192
 
 model:
