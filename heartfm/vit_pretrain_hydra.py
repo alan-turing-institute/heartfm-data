@@ -143,10 +143,10 @@ def run(config: DictConfig) -> None:
     # Training loop
     train_losses = []
     test_losses = []
-    best_loss = float('inf')
+
     
     plt.figure(figsize=(10, 6))
-    
+    best_loss = float('inf')    
     for epoch in range(1, config.train.epochs + 1):
         logger.info(f'Pretrain Epoch {epoch}/{config.train.epochs}')
         
@@ -157,8 +157,12 @@ def run(config: DictConfig) -> None:
         
         # Training
         train_loss = pretrain_one_epoch(
-            mae, train_loader, optimizer, device,
-            config.model.patch_size, save_path=save_file_training
+            mae, 
+            train_loader, 
+            optimizer, 
+            device,
+            config.model.patch_size, 
+            save_path=save_file_training
         )
         logger.info(f'  pretrain loss: {train_loss:.6f}')
         train_losses.append(train_loss)

@@ -65,21 +65,45 @@ def main():
     dataset = MMDataset(args.data_root+'/train', transform=train_t)
 
     sampler = RandomSampler(dataset)
-    loader = DataLoader(dataset, batch_size=args.batch_size, num_workers=0, pin_memory=True, collate_fn=patient_collate_fn,sampler=sampler)
+    loader = DataLoader(
+        dataset, 
+        batch_size=args.batch_size, 
+        num_workers=0, 
+        pin_memory=True, 
+        collate_fn=patient_collate_fn,
+        sampler=sampler)
 
     # Prepare testing DataLoader
-    test_dataset = MMDataset(args.data_root+'/test',  transform=val_t)
+    test_dataset = MMDataset(
+        args.data_root+'/test',  
+        transform=val_t
+        )
     sampler_test = SequentialSampler(test_dataset)
-    test_loader = DataLoader(test_dataset, batch_size=args.batch_size, num_workers=0, pin_memory=True, collate_fn=patient_collate_fn,sampler=sampler_test)
+    test_loader = DataLoader(
+        test_dataset, 
+        batch_size=args.batch_size, 
+        num_workers=0, 
+        pin_memory=True, 
+        collate_fn=patient_collate_fn,
+        sampler=sampler_test)
 
 
     device = torch.device(args.device)
 
     # MAE pretraining
     if args.pretrain:
-        mae = MAE(img_size=args.img_size, patch_size=args.patch_size, in_chans=1, embed_dim=args.embed_dim,
-                  encoder_depth=args.encoder_depth, encoder_heads=args.encoder_heads,
-                  decoder_dim=args.decoder_dim, decoder_depth=args.decoder_depth, mask_ratio=args.mask_ratio,device=device).to(device)
+        mae = MAE(
+            img_size=args.img_size, 
+            patch_size=args.patch_size, 
+            in_chans=1, 
+            embed_dim=args.embed_dim,
+            encoder_depth=args.encoder_depth, 
+            encoder_heads=args.encoder_heads,
+            decoder_dim=args.decoder_dim, 
+            decoder_depth=args.decoder_depth, 
+            mask_ratio=args.mask_ratio,
+            device=device
+            ).to(device)
         optim = torch.optim.AdamW(mae.parameters(), lr=args.lr)
 
         # Log model graph to TensorBoard
@@ -123,7 +147,13 @@ def main():
             else:
                 save_file_training = None
                 save_file_testing = None
-            loss = pretrain_one_epoch(mae, loader, optim, device, args.patch_size,save_path=save_file_training)
+            loss = pretrain_one_epoch(
+                mae, 
+                loader, 
+                optim, 
+                device, 
+                args.patch_size,
+                save_path=save_file_training)
             print(f'  pretrain loss: {loss:.6f}')
             train_losses.append(loss)
 
@@ -131,7 +161,10 @@ def main():
             writer.add_scalar('Loss/train', loss, epoch)
 
             # Evaluate on the testing set
-            test_loss = evaluate(mae, test_loader, device, args.patch_size, save_path=save_file_testing)
+            test_loss = evaluate(
+                mae, test_loader, device, 
+                args.patch_size, save_path=save_file_testing
+                )
             print(f'  test loss: {test_loss:.6f}')
             test_losses.append(test_loss)
 
