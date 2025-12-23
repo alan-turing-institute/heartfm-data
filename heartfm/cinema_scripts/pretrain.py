@@ -27,6 +27,7 @@ from monai.transforms import (
 from safetensors.torch import save_file
 from timm.optim import param_groups_weight_decay
 from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
+from torch.utils.tensorboard import SummaryWriter
 
 from cinema import UKB_N_FRAMES
 from cinema.device import get_amp_dtype_and_device
@@ -212,6 +213,7 @@ def pretrain_one_epoch(
     amp_dtype: torch.dtype,
     config: DictConfig,
     epoch: int,
+    writer: SummaryWriter,
 ) -> None:
     """Train one epoch.
 
@@ -224,6 +226,7 @@ def pretrain_one_epoch(
         amp_dtype: dtype for automatic mixed precision.
         config: config.
         epoch: current epoch.
+        writer: TensorBoard SummaryWriter.
     """
     enc_mask_ratio = config.train.enc_mask_ratio
     clip_grad = config.train.clip_grad if config.train.clip_grad > 0 else None
@@ -274,6 +277,13 @@ def pretrain_one_epoch(
                 "lr": lr,
             },
         )
+        
+        # Log metrics to TensorBoard
+        global_step = epoch * len(dataloader) + i
+        for metric_name, metric_value in metrics.items():
+            writer.add_scalar(f"train/{metric_name}", metric_value, global_step)
+        writer.add_scalar("train/loss", loss.item(), global_step)
+        
         logger.info(f"Metrics: {metrics}.")
 
 
@@ -284,12 +294,29 @@ def run(config: DictConfig) -> None:
     torch.manual_seed(config.seed)
     ckpt_dir = Path(config.logging.dir) / "ckpt"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Initialize TensorBoard writer
+    tb_dir = Path(config.logging.dir) / "tensorboard"
+    tb_dir.mkdir(parents=True, exist_ok=True)
+    writer = SummaryWriter(log_dir=str(tb_dir))
+    
     logger.info(f"Using device {device} with AMP dtype {amp_dtype}.")   
     logger.info(f"Config: {config}.")
+    logger.info(f"TensorBoard logs will be saved to {tb_dir}.")
 
     dataloader = get_dataloader(config)
     model = get_model(config)
     model.to(device)
+    
+    # Add model graph to TensorBoard
+    try:
+        sample_batch = next(iter(dataloader))
+        sample_input = {k: v.to(device) for k, v in sample_batch.items()}
+        writer.add_graph(model, input_to_model=(sample_input, config.train.enc_mask_ratio))
+        logger.info("Model graph added to TensorBoard.")
+    except Exception as e:
+        logger.warning(f"Could not add model graph to TensorBoard: {e}")
+    
     param_groups = param_groups_weight_decay(model=model, weight_decay=config.train.weight_decay)
     optimizer = torch.optim.AdamW(param_groups, lr=config.train.lr, betas=config.train.betas)
     loss_scaler = GradScaler()
@@ -306,11 +333,15 @@ def run(config: DictConfig) -> None:
             amp_dtype=amp_dtype,
             config=config,
             epoch=epoch,
+            writer=writer,
         )
 
         ckpt_path = ckpt_dir / f"ckpt_{epoch}.safetensors"
         save_file(model.state_dict(), ckpt_path)
         logger.info(f"Saved checkpoint of epoch {epoch} at {ckpt_path}.")
+    
+    writer.close()
+    logger.info("TensorBoard writer closed.")
 
 if __name__ == "__main__":
     run()  # pylint: disable=no-value-for-parameter
