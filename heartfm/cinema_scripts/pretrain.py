@@ -41,7 +41,7 @@ from cinema.optim import (
 if TYPE_CHECKING:
     from omegaconf import DictConfig
 logger = get_logger(__name__)
-logger.setLevel("DEBUG")
+# logger.setLevel("DEBUG")
 
 
 class MMDataset(Dataset):
@@ -135,7 +135,7 @@ class MMDataset(Dataset):
         # Stack slices into (D, C, H, W) then permute to (C, H, W, D) for volume format
         imgs = torch.stack(imgs)  # (D, C, H, W)
         imgs = imgs.permute(1, 2, 3, 0)  # -> (C, H, W, D)
-        logger.debug(f"3. Prepared Volume shape after stacking slices: {imgs.shape}.")
+        # logger.debug(f"3. Prepared Volume shape after stacking slices: {imgs.shape}.")
 
         # If dict-based transforms are provided, they expect and return a dict keyed by 'sax'
         if self.transform is not None:
@@ -250,13 +250,13 @@ def pretrain_one_epoch(
         print("device:", device)
         print("amp_dtype:", amp_dtype)
         # sample a tensor and a model param dtype
-        if isinstance(batch, dict):
-            sample_input = next(iter(batch.values()))
-        else:
-            sample_input = batch
-        print("input dtype:", sample_input.dtype, "input device:", sample_input.device)
-        p = next(model.parameters())
-        print("model param dtype:", p.dtype, "param device:", p.device)
+        # if isinstance(batch, dict):
+        #     sample_input = next(iter(batch.values()))
+        # else:
+        #     sample_input = batch
+        # print("input dtype:", sample_input.dtype, "input device:", sample_input.device)
+        # p = next(model.parameters())
+        # print("model param dtype:", p.dtype, "param device:", p.device)
         lr = adjust_learning_rate(
             optimizer=optimizer,
             step=i / len(dataloader) + epoch,
@@ -298,7 +298,7 @@ def pretrain_one_epoch(
             writer.add_scalar(f"train/{metric_name}", metric_value, global_step)
         writer.add_scalar("train/loss", loss.item(), global_step)
         
-        logger.info(f"Metrics: {metrics}.")
+        # logger.info(f"Metrics: {metrics}.")
 
 
 def evaluate_one_epoch(
@@ -364,7 +364,7 @@ def run(config: DictConfig) -> None:
     metrics_log_path = Path(config.logging.dir) / "metrics.txt"
     
     logger.info(f"Using device {device} with AMP dtype {amp_dtype}.")   
-    logger.info(f"Config: {config}.")
+    # logger.info(f"Config: {config}.")
     logger.info(f"TensorBoard logs will be saved to {tb_dir}.")
     logger.info(f"Metrics log will be saved to {metrics_log_path}.")
 
@@ -381,7 +381,7 @@ def run(config: DictConfig) -> None:
         sample_batch = next(iter(train_dataloader))
         sample_input = {k: v.to(device) for k, v in sample_batch.items()}
         writer.add_graph(model, input_to_model=(sample_input, config.train.enc_mask_ratio))
-        logger.info("Model graph added to TensorBoard.")
+        # logger.info("Model graph added to TensorBoard.")
     except Exception as e:
         logger.warning(f"Could not add model graph to TensorBoard: {e}")
     
