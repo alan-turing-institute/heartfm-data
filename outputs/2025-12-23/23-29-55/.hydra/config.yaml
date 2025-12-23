@@ -1,0 +1,21 @@
+seed: 0
+data:
+  root: datasets/processed_camila/MnM
+  img_size: 192
+model:
+  patch_size: 16
+  embed_dim: 256
+  encoder_depth: 8
+  encoder_heads: 8
+  decoder_dim: 256
+  decoder_depth: 4
+  mask_ratio: 0.75
+train:
+  batch_size: 2
+  epochs: 2
+  lr: 0.001
+  device: cuda
+logging:
+  out_dir: ./checkpoints
+  log_dir: ./runs
+  save_recon_every: 10
