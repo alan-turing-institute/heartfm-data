@@ -3,11 +3,11 @@
 
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
-#SBATCH --time 02:0:0
+#SBATCH --time 04:0:0
 #SBATCH --nodes 1 
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36
-#SBATCH --mem 0
+#SBATCH --mem 16G
 #SBATCH --ntasks-per-node 1
 #SBATCH --job-name cinema_pretrain
 #SBATCH --output cinema_pretrain_%j.log
@@ -38,7 +38,7 @@ export MNM_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/train
 export MNM_TEST_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/test
 
 # Run CineMA pretraining
-python pretrain.py
+python heartfm/cinema_scripts/pretrain.py
 
 echo "--------------------------------------"
 echo "Job completed: ${SLURM_JOB_ID}"

@@ -1,0 +1,17 @@
++--------------------------------------------------------------------------+
+| Job on the Baskerville cluster:
+| Starting at Mon Jan  5 11:52:48 2026 for rybf4168(102756)
+| Identity jobid 1172788 jobname cinema_pretrain
+| Running against project vjgo8416-heartfm and in partition baskerville-a100_40
+| Requested cpu=144,mem=16G,node=1,billing=144,gres/gpu=4 - 04:00:00 walltime
+| Allocated cpu=144,mem=16G,node=1,billing=144,gres/gpu=4
+| Assigned to nodes bask-pg0309u30a
+| Command /bask/projects/v/vjgo8416-heartfm/HeartFM/heartfm/cinema_scripts/batch_cinema_pretrain_run_1node.sh
+| WorkDir /bask/projects/v/vjgo8416-heartfm/HeartFM
++--------------------------------------------------------------------------+
++--------------------------------------------------------------------------+
+| Finished at Mon Jan  5 12:20:54 2026 for rybf4168(102756) on the Baskerville Cluster
+| Required (01:10:23 cputime, 9991936K memory used) - 00:28:11 walltime
+| JobState COMPLETING - Reason None
+| Exitcode 0:0
++--------------------------------------------------------------------------+

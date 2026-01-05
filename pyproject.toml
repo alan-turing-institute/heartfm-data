@@ -2,7 +2,7 @@
 name = "heartfm"
 version = "0.1.0"
 description = "HeartFM: A vanilla Masked Autoencoder Vision Transformer model for pretraining on CMR data"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 authors = [{ name = "Your Name" }]
 dependencies = [
     "torch",
