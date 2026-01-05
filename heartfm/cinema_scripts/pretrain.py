@@ -347,26 +347,30 @@ def evaluate_one_epoch(
     return avg_metrics
 
 
-@hydra.main(version_base=None, config_path="", config_name="pretrain")
+@hydra.main(version_base=None, config_path="../../configs", config_name="cinema_pretrain")
 def run(config: DictConfig) -> None:
     """Launch pre-training."""
     amp_dtype, device = get_amp_dtype_and_device()
     torch.manual_seed(config.seed)
-    ckpt_dir = Path(config.logging.dir) / "ckpt"
+
+    # Get Hydra's output directory
+    output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)    
+
+    # Set up paths relative to Hydra output dir
+    ckpt_dir = output_dir / "checkpoints"
+    tb_dir = output_dir / "tensorboard"
+    metrics_file = output_dir / "metrics.txt"
+    
     ckpt_dir.mkdir(parents=True, exist_ok=True)
+    tb_dir.mkdir(parents=True, exist_ok=True)
     
     # Initialize TensorBoard writer
-    tb_dir = Path(config.logging.dir) / "tensorboard"
-    tb_dir.mkdir(parents=True, exist_ok=True)
     writer = SummaryWriter(log_dir=str(tb_dir))
-    
-    # Create metrics log file
-    metrics_log_path = Path(config.logging.dir) / "metrics.txt"
     
     logger.info(f"Using device {device} with AMP dtype {amp_dtype}.")   
     # logger.info(f"Config: {config}.")
     logger.info(f"TensorBoard logs will be saved to {tb_dir}.")
-    logger.info(f"Metrics log will be saved to {metrics_log_path}.")
+    logger.info(f"Metrics log will be saved to {metrics_file}.")
 
     train_dataloader = get_dataloader(config, split="train")
     test_dataloader = get_dataloader(config, split="test")
@@ -390,7 +394,7 @@ def run(config: DictConfig) -> None:
     loss_scaler = GradScaler()
 
     # Write metrics header
-    with open(metrics_log_path, "w") as f:
+    with open(metrics_file, "w") as f:
         f.write("epoch,split,loss,grad_norm,lr\n")
 
     model.train(True)
@@ -427,7 +431,7 @@ def run(config: DictConfig) -> None:
         
         # Log test metrics to file and console
         logger.info(f"Epoch {epoch} Test Metrics: {test_metrics}")
-        with open(metrics_log_path, "a") as f:
+        with open(metrics_file, "a") as f:
             f.write(f"{epoch},test,{test_metrics.get('loss', 'nan')},,,\n")
         
         # Save checkpoint

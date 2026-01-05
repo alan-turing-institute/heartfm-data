@@ -1,3 +1,10 @@
+defaults:
+  - output_dirs
+  - _self_
+
+model_name: vit
+task: pretrain
+
 seed: 0
 
 data:
@@ -20,6 +27,6 @@ train:
   device: cuda  # or cpu
 
 logging:
-  out_dir: ./checkpoints
-  log_dir: ./runs
+  out_dir: ${output.checkpoints}
+  log_dir: ${output.tensorboard}
   save_recon_every: 10  # Save reconstruction images every N epochs

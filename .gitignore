@@ -208,10 +208,10 @@ __marimo__/
 
 # Datasets
 datasets/
-checkpoints/
+# checkpoints/
 
 # Custom virtual environments
 venv_a100
 
 # Model outputs
-cinema/pretrain/ckpt
+outputs/
