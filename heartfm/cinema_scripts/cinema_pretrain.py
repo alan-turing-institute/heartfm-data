@@ -357,8 +357,8 @@ def run(config: DictConfig) -> None:
     output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)    
 
     # Set up paths relative to Hydra output dir
-    ckpt_dir = output_dir / "checkpoints"
-    tb_dir = output_dir / "tensorboard"
+    ckpt_dir     = output_dir / "checkpoints"
+    tb_dir       = output_dir / "tensorboard"
     metrics_file = output_dir / "metrics.txt"
     
     ckpt_dir.mkdir(parents=True, exist_ok=True)

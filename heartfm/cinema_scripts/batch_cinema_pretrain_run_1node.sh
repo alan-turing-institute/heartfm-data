@@ -38,7 +38,7 @@ export MNM_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/train
 export MNM_TEST_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/test
 
 # Run CineMA pretraining
-python heartfm/cinema_scripts/pretrain.py
+python heartfm/cinema_scripts/cinema_pretrain.py
 
 echo "--------------------------------------"
 echo "Job completed: ${SLURM_JOB_ID}"

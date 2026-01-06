@@ -9,7 +9,9 @@ seed: 0
 grad_ckpt: True
 
 logging:
-  dir: cinema/pretrain
+  out_dir:      ${output.checkpoints}
+  log_dir:      ${output.tensorboard}
+  metrics_file: ${output.metrics}
 
 data:
   sax:
