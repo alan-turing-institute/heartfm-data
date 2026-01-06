@@ -37,7 +37,7 @@ from mae_model import MAE
 logger = logging.getLogger(__name__)
 
 
-@hydra.main(version_base=None, config_path="", config_name="vit_pretrain_config")
+@hydra.main(version_base=None, config_path="../configs", config_name="vit_pretrain_config")
 def run(config: DictConfig) -> None:
     """Launch pre-training with Hydra configuration."""
     
@@ -102,16 +102,16 @@ def run(config: DictConfig) -> None:
     
     # Initialize MAE model
     mae = MAE(
-        img_size=config.data.img_size,
-        patch_size=config.model.patch_size,
-        in_chans=1,
-        embed_dim=config.model.embed_dim,
-        encoder_depth=config.model.encoder_depth,
-        encoder_heads=config.model.encoder_heads,
-        decoder_dim=config.model.decoder_dim,
-        decoder_depth=config.model.decoder_depth,
-        mask_ratio=config.model.mask_ratio,
-        device=device
+        img_size      = config.data.img_size,
+        patch_size    = config.model.patch_size,
+        in_chans      = 1,
+        embed_dim     = config.model.embed_dim,
+        encoder_depth = config.model.encoder_depth,
+        encoder_heads = config.model.encoder_heads,
+        decoder_dim   = config.model.decoder_dim,
+        decoder_depth = config.model.decoder_depth,
+        mask_ratio    = config.model.mask_ratio,
+        device        = device
     ).to(device)
     
     # Log model graph to TensorBoard
@@ -124,16 +124,16 @@ def run(config: DictConfig) -> None:
     
     # Log hyperparameters
     hparams = {
-        'img_size': config.data.img_size,
-        'patch_size': config.model.patch_size,
-        'embed_dim': config.model.embed_dim,
-        'encoder_depth': config.model.encoder_depth,
-        'encoder_heads': config.model.encoder_heads,
-        'decoder_dim': config.model.decoder_dim,
-        'decoder_depth': config.model.decoder_depth,
-        'mask_ratio': config.model.mask_ratio,
-        'batch_size': config.train.batch_size,
-        'learning_rate': config.train.lr,
+        'img_size':       config.data.img_size,
+        'patch_size':     config.model.patch_size,
+        'embed_dim':      config.model.embed_dim,
+        'encoder_depth':  config.model.encoder_depth,
+        'encoder_heads':  config.model.encoder_heads,
+        'decoder_dim':    config.model.decoder_dim,
+        'decoder_depth':  config.model.decoder_depth,
+        'mask_ratio':     config.model.mask_ratio,
+        'batch_size':     config.train.batch_size,
+        'learning_rate':  config.train.lr,
     }
     writer.add_hparams(hparams, {})
     
@@ -143,7 +143,6 @@ def run(config: DictConfig) -> None:
     # Training loop
     train_losses = []
     test_losses = []
-
     
     plt.figure(figsize=(10, 6))
     best_loss = float('inf')    
@@ -153,7 +152,7 @@ def run(config: DictConfig) -> None:
         # Determine if we should save reconstructions this epoch
         save_recon = (epoch % config.logging.save_recon_every == 0)
         save_file_training = str(recon_dir / f'reconstruction_epoch{epoch}_training') if save_recon else None
-        save_file_testing = str(recon_dir / f'reconstruction_epoch{epoch}_testing') if save_recon else None
+        save_file_testing  = str(recon_dir / f'reconstruction_epoch{epoch}_testing') if save_recon else None
         
         # Training
         train_loss = pretrain_one_epoch(
@@ -198,11 +197,12 @@ def run(config: DictConfig) -> None:
         
         # Save checkpoint
         checkpoint = {
-            'epoch': epoch,
-            'model_state': mae.state_dict(),
-            'training_loss': train_loss,
-            'test_loss': test_loss,
-            'config': OmegaConf.to_container(config, resolve=True)
+            'epoch':           epoch,
+            'model_state':     mae.state_dict(),
+            'optimizer_state': optimizer.state_dict(),  # Add optimizer state
+            'training_loss':   train_loss,
+            'test_loss':       test_loss,
+            'config':          OmegaConf.to_container(config, resolve=True)
         }
         torch.save(checkpoint, out_dir / f'mae_epoch{epoch}.pt')
         
