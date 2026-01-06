@@ -1,6 +1,6 @@
 hydra:
   run:
-    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    dir: outputs/${model_name}/${task}/${now:%Y-%m-%d_%H-%M-%S}
   sweep:
     dir: multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
     subdir: ${hydra.job.num}
@@ -111,11 +111,12 @@ hydra:
   overrides:
     hydra:
     - hydra.mode=RUN
-    task: []
+    task:
+    - data.root=datasets/processed_camila/MnM/
   job:
     name: vit_pretrain_hydra
     chdir: null
-    override_dirname: ''
+    override_dirname: data.root=datasets/processed_camila/MnM/
     id: ???
     num: ???
     config_name: vit_pretrain_config
@@ -134,13 +135,13 @@ hydra:
     - path: hydra.conf
       schema: pkg
       provider: hydra
-    - path: /Users/lbokeria/projects/health_gc/HeartFM/heartfm
+    - path: /Users/lbokeria/projects/health_gc/HeartFM/configs
       schema: file
       provider: main
     - path: ''
       schema: structured
       provider: schema
-    output_dir: /Users/lbokeria/projects/health_gc/HeartFM/outputs/2025-12-23/23-29-55
+    output_dir: /Users/lbokeria/projects/health_gc/HeartFM/outputs/vit/pretrain/2026-01-06_14-56-39
     choices:
       hydra/env: default
       hydra/callbacks: null

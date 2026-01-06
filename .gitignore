@@ -214,4 +214,7 @@ datasets/
 venv_a100
 
 # Model outputs
-outputs/
+outputs/**/*.pt
+outputs/**/*.pth
+outputs/**/*.ckpt
+outputs/**/*.safetensors
