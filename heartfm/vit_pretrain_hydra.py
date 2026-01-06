@@ -21,14 +21,15 @@ python vit_pretrain_hydra.py data.root=/path/to/mnm train.epochs=50 train.batch_
 
 import os
 import logging
+import random
 from pathlib import Path
+import numpy as np
 import torch
 from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
 from torch.utils.tensorboard import SummaryWriter
 import hydra
 from omegaconf import DictConfig, OmegaConf
 import matplotlib.pyplot as plt
-import matplotlib.image as mpimg
 
 from data import MMDataset, get_transforms, patient_collate_fn
 from utils import pretrain_one_epoch, evaluate
@@ -41,8 +42,12 @@ logger = logging.getLogger(__name__)
 def run(config: DictConfig) -> None:
     """Launch pre-training with Hydra configuration."""
     
-    # Set random seed
+    # Set random seeds for reproducibility
     torch.manual_seed(config.seed)
+    np.random.seed(config.seed)
+    random.seed(config.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(config.seed)
     
     # Setup directories
     out_dir = Path(config.logging.out_dir)
@@ -140,11 +145,19 @@ def run(config: DictConfig) -> None:
     # Initialize optimizer
     optimizer = torch.optim.AdamW(mae.parameters(), lr=config.train.lr)
     
+    # Initialize learning rate scheduler (cosine annealing)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, 
+        T_max=config.train.epochs,
+        eta_min=config.train.lr * 0.01
+    )
+    
     # Training loop
     train_losses = []
     test_losses = []
     
-    best_loss = float('inf')    
+    best_train_loss = float('inf')
+    best_test_loss = float('inf')
     for epoch in range(1, config.train.epochs + 1):
         logger.info(f'Pretrain Epoch {epoch}/{config.train.epochs}')
         
@@ -175,6 +188,9 @@ def run(config: DictConfig) -> None:
         test_losses.append(test_loss)
         writer.add_scalar('Loss/test', test_loss, epoch)
         
+        # Step the learning rate scheduler
+        scheduler.step()
+        
         # Log learning rate
         writer.add_scalar('Learning_Rate', optimizer.param_groups[0]['lr'], epoch)
         
@@ -184,32 +200,50 @@ def run(config: DictConfig) -> None:
                 for i in range(2):
                     img_path = f"{save_file_training}_image_{i}.png"
                     if os.path.exists(img_path):
-                        img = mpimg.imread(img_path)
-                        writer.add_image(f'Reconstruction/train_image_{i}', img, epoch, dataformats='HWC')
+                        img = plt.imread(img_path)
+                        # Convert to tensor with CHW format
+                        if img.ndim == 3:
+                            img_tensor = torch.from_numpy(img).permute(2, 0, 1)
+                        else:
+                            img_tensor = torch.from_numpy(img).unsqueeze(0)
+                        writer.add_image(f'Reconstruction/train_image_{i}', img_tensor, epoch)
                     
                     img_path_test = f"{save_file_testing}_image_{i}.png"
                     if os.path.exists(img_path_test):
-                        img_test = mpimg.imread(img_path_test)
-                        writer.add_image(f'Reconstruction/test_image_{i}', img_test, epoch, dataformats='HWC')
+                        img_test = plt.imread(img_path_test)
+                        # Convert to tensor with CHW format
+                        if img_test.ndim == 3:
+                            img_test_tensor = torch.from_numpy(img_test).permute(2, 0, 1)
+                        else:
+                            img_test_tensor = torch.from_numpy(img_test).unsqueeze(0)
+                        writer.add_image(f'Reconstruction/test_image_{i}', img_test_tensor, epoch)
             except Exception as e:
                 logger.warning(f"Could not log reconstruction images: {e}")
         
-        # Save checkpoint
-        checkpoint = {
-            'epoch':           epoch,
-            'model_state':     mae.state_dict(),
-            'optimizer_state': optimizer.state_dict(),  # Add optimizer state
-            'training_loss':   train_loss,
-            'test_loss':       test_loss,
-            'config':          OmegaConf.to_container(config, resolve=True)
-        }
-        torch.save(checkpoint, out_dir / f'mae_epoch{epoch}.pt')
-        
-        # Save best model
-        if train_loss < best_loss:
-            best_loss = train_loss
-            torch.save(checkpoint, out_dir / 'mae_pretrained.pt')
-            logger.info(f'  New best model saved with loss: {best_loss:.6f}')
+        # Save checkpoint with error handling
+        try:
+            checkpoint = {
+                'epoch':           epoch,
+                'model_state':     mae.state_dict(),
+                'optimizer_state': optimizer.state_dict(),
+                'scheduler_state': scheduler.state_dict(),
+                'training_loss':   train_loss,
+                'test_loss':       test_loss,
+                'config':          OmegaConf.to_container(config, resolve=True)
+            }
+            torch.save(checkpoint, out_dir / f'mae_epoch{epoch}.pt')
+            
+            # Save best model based on test loss (more reliable than training loss)
+            if test_loss < best_test_loss:
+                best_test_loss = test_loss
+                torch.save(checkpoint, out_dir / 'mae_pretrained_best.pt')
+                logger.info(f'  New best model saved with test loss: {best_test_loss:.6f}')
+            
+            # Also track best training loss for comparison
+            if train_loss < best_train_loss:
+                best_train_loss = train_loss
+        except Exception as e:
+            logger.error(f"Failed to save checkpoint at epoch {epoch}: {e}")
         
         # Update loss plot - create new figure each time
         fig, ax = plt.subplots(figsize=(10, 6))
@@ -224,13 +258,14 @@ def run(config: DictConfig) -> None:
         fig.savefig(plot_path)
         plt.close(fig)  # Properly close figure to free memory
     
-    logger.info(f'Finished MAE pretraining. Best loss: {best_loss:.6f}')
+    logger.info(f'Finished MAE pretraining. Best train loss: {best_train_loss:.6f}, Best test loss: {best_test_loss:.6f}')
     
     # Log final metrics
     writer.add_hparams(
         hparams,
         {
-            'hparam/best_train_loss': best_loss,
+            'hparam/best_train_loss': best_train_loss,
+            'hparam/best_test_loss': best_test_loss,
             'hparam/final_test_loss': test_losses[-1]
         }
     )
