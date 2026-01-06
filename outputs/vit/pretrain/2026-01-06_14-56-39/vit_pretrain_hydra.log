@@ -41,3 +41,6 @@ logging:
 [2026-01-06 15:16:30,166][__main__][INFO] -   New best model saved with test loss: 0.052790
 [2026-01-06 15:16:30,363][__main__][INFO] - Pretrain Epoch 2/2
 [2026-01-06 15:28:18,171][__main__][INFO] -   pretrain loss: 0.035972
+[2026-01-06 15:35:20,383][__main__][INFO] -   test loss: 0.043762
+[2026-01-06 15:35:20,665][__main__][INFO] -   New best model saved with test loss: 0.043762
+[2026-01-06 15:35:20,716][__main__][INFO] - Finished MAE pretraining. Best train loss: 0.035972, Best test loss: 0.043762

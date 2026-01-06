@@ -29,4 +29,4 @@ train:
 logging:
   out_dir: ${output.checkpoints}
   log_dir: ${output.tensorboard}
-  save_recon_every: 10  # Save reconstruction images every N epochs
+  save_recon_every: 1  # Save reconstruction images every N epochs
