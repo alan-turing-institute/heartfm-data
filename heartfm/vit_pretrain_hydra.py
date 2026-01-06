@@ -144,7 +144,6 @@ def run(config: DictConfig) -> None:
     train_losses = []
     test_losses = []
     
-    plt.figure(figsize=(10, 6))
     best_loss = float('inf')    
     for epoch in range(1, config.train.epochs + 1):
         logger.info(f'Pretrain Epoch {epoch}/{config.train.epochs}')
@@ -212,17 +211,18 @@ def run(config: DictConfig) -> None:
             torch.save(checkpoint, out_dir / 'mae_pretrained.pt')
             logger.info(f'  New best model saved with loss: {best_loss:.6f}')
         
-        # Update loss plot
-        plt.clf()
-        plt.plot(range(1, epoch + 1), train_losses, label='Training Loss', color='blue')
-        plt.plot(range(1, epoch + 1), test_losses, label='Testing Loss', color='orange')
-        plt.xlabel('Epoch')
-        plt.ylabel('Loss')
-        plt.title('Training and Testing Loss Over Epochs')
-        plt.legend()
-        plt.grid(False)
+        # Update loss plot - create new figure each time
+        fig, ax = plt.subplots(figsize=(10, 6))
+        ax.plot(range(1, epoch + 1), train_losses, label='Training Loss', color='blue')
+        ax.plot(range(1, epoch + 1), test_losses, label='Testing Loss', color='orange')
+        ax.set_xlabel('Epoch')
+        ax.set_ylabel('Loss')
+        ax.set_title('Training and Testing Loss Over Epochs')
+        ax.legend()
+        ax.grid(False)
         plot_path = out_dir / 'loss_plot.png'
-        plt.savefig(plot_path)
+        fig.savefig(plot_path)
+        plt.close(fig)  # Properly close figure to free memory
     
     logger.info(f'Finished MAE pretraining. Best loss: {best_loss:.6f}')
     
