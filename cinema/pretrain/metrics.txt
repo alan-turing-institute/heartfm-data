@@ -1,3 +1,0 @@
-epoch,split,loss,grad_norm,lr
-0,test,0.050442925415615486,,,
-1,test,0.04731265919286048,,,
