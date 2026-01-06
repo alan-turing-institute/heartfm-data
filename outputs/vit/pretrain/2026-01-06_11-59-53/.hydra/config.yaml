@@ -1,0 +1,29 @@
+output:
+  base_dir: ${hydra:runtime.output_dir}
+  checkpoints: ${output.base_dir}/checkpoints
+  tensorboard: ${output.base_dir}/tensorboard
+  metrics: ${output.base_dir}/metrics.txt
+  reconstructions: ${output.base_dir}/reconstructions
+model_name: vit
+task: pretrain
+seed: 0
+data:
+  root: /bask/projects/v/vjgo8416-heartfm/data/MnM_processed/
+  img_size: 192
+model:
+  patch_size: 16
+  embed_dim: 256
+  encoder_depth: 8
+  encoder_heads: 8
+  decoder_dim: 256
+  decoder_depth: 4
+  mask_ratio: 0.75
+train:
+  batch_size: 2
+  epochs: 2
+  lr: 0.001
+  device: cuda
+logging:
+  out_dir: ${output.checkpoints}
+  log_dir: ${output.tensorboard}
+  save_recon_every: 1
