@@ -3,11 +3,11 @@
 
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
-#SBATCH --time 04:0:0
+#SBATCH --time 24:0:0
 #SBATCH --nodes 1 
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36
-#SBATCH --mem 16G
+#SBATCH --mem 64G
 #SBATCH --ntasks-per-node 1
 #SBATCH --job-name cinema_pretrain
 #SBATCH --output cinema_pretrain_%j.log
@@ -32,10 +32,6 @@ source venv_a100/bin/activate
 echo $(which python)
 
 python -m pip install -e .
-
-# Set environment variables for data paths
-export MNM_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/train  
-export MNM_TEST_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/test
 
 # Run CineMA pretraining
 python heartfm/cinema_scripts/cinema_pretrain.py
