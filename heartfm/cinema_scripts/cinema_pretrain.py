@@ -172,16 +172,14 @@ def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
         config: configuration
         split: either 'train' or 'test'
     """
+
+    # Convert to Path object if it's a string
+    root_path = Path(config.data.root)
+
     if split == "train":
-        data_dir = Path(os.environ.get(
-            "MNM_DATA_DIR", 
-            Path(__file__).parent.parent.parent.parent.resolve() / "data" / "mnms" / "camila" / "training")
-        )
+        data_dir = root_path / "train"
     elif split == "test":
-        data_dir = Path(os.environ.get(
-            "MNM_TEST_DATA_DIR", 
-            Path(__file__).parent.parent.parent.parent.resolve() / "data" / "mnms" / "camila" / "testing")
-        )
+        data_dir = root_path / "test"
     else:
         raise ValueError(f"Unknown split: {split}")
     
