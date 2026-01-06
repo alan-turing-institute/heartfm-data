@@ -245,8 +245,9 @@ def pretrain_one_epoch(
     
     for i, batch in enumerate(dataloader):
         logger.debug(f"Epoch {epoch} | Iteration {i} | Batch: {batch.keys()}.")
-        print("device:", device)
-        print("amp_dtype:", amp_dtype)
+        if i == 0:
+            print("device:", device)
+            print("amp_dtype:", amp_dtype)
         # sample a tensor and a model param dtype
         # if isinstance(batch, dict):
         #     sample_input = next(iter(batch.values()))
