@@ -2,7 +2,7 @@
 name = "heartfm"
 version = "0.1.0"
 description = "HeartFM: A vanilla Masked Autoencoder Vision Transformer model for pretraining on CMR data"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 authors = [{ name = "Your Name" }]
 dependencies = [
     "torch",
@@ -14,7 +14,14 @@ dependencies = [
     "SimpleITK",
     "monai",
     "Pyyaml",
-    "matplotlib"
+    "matplotlib",
+    "hydra-core",
+    "omegaconf",
+    "safetensors",
+    "timm",
+    "einops",
+    "CineMA @ git+https://github.com/mathpluscode/CineMA@6d7413322073acceca71f3bf5e66ec119687874f",
+    "tensorboard"
 ]
 
 [project.optional-dependencies]
@@ -24,7 +31,8 @@ test = ["pytest"]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["heartfm"]
-
-

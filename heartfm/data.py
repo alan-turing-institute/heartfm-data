@@ -2,6 +2,7 @@ from torch.utils.data import DataLoader, RandomSampler
 import re
 import torch.nn.functional as F
 import pandas as pd
+
 # mmms2_frame_data.py
 from pathlib import Path
 from typing import List, Optional, Sequence
@@ -21,19 +22,22 @@ from monai.transforms import (
     Transform,
 )
 
+
 def patient_collate_fn(batch):
     # Batch is a list of (imgs, labels) tuples
-    #imgs = [item[0] for item in batch]  # List of tensors
+    # imgs = [item[0] for item in batch]  # List of tensors
     imgs = torch.cat(batch, dim=0)  # Concatenate all images
     return imgs
+
 
 def get_transforms(
     patch_size: int,
     rotate_range: tuple[float, float] = [0, 0, 180],
-    translate_range: Sequence[tuple[float, float] | float] | float | None =  [60, 60, 0],
-    scale_range:  float = 0.2,
+    translate_range: Sequence[tuple[float, float] | float] | float | None = [60, 60, 0],
+    scale_range: float = 0.2,
     prob: float = 0.5,
-    gamma:  tuple[float, float] | float = (0.5, 1.5)) -> tuple[Transform, Transform]:
+    gamma: tuple[float, float] | float = (0.5, 1.5),
+) -> tuple[Transform, Transform]:
     """Get the data augmentation transforms for classification and regression.
 
     Args:
@@ -52,17 +56,17 @@ def get_transforms(
         RandAdjustContrast(prob=prob, gamma=gamma),
         RandAdjustContrast(prob=prob),
         RandAffine(
-           mode="bilinear",
-           prob=prob,
-           rotate_range=tuple(r / 180 * np.pi for r in rotate_range),
-           translate_range=translate_range,
-           scale_range=scale_range,
+            mode="bilinear",
+            prob=prob,
+            rotate_range=tuple(r / 180 * np.pi for r in rotate_range),
+            translate_range=translate_range,
+            scale_range=scale_range,
             padding_mode="zeros",
-           lazy=True,
+            lazy=True,
         ),
         RandSpatialCrop(roi_size=patch_size, lazy=True),
-    ScaleIntensity(),
-    SpatialPad(spatial_size=patch_size, method="end", lazy=True),
+        ScaleIntensity(),
+        SpatialPad(spatial_size=patch_size, method="end", lazy=True),
     ]
 
     val_transforms = [
@@ -77,8 +81,15 @@ class MMDataset(Dataset):
     """Loads M&M NIfTI volumes and returns 2D short-axis slices.
     For MAE pretraining we only need images; for finetune we use labels CSV.
     """
-    def __init__(self, data_root, transform=None, sample_slices=None):
-        self.data_root = Path(data_root)
+
+    def __init__(
+        self, data_root=None, *, root=None, transform=None, sample_slices=None
+    ):
+        if data_root is None and root is None:
+            raise ValueError("Either data_root or root must be provided.")
+        if data_root is not None and root is not None:
+            raise ValueError("Provide only one of data_root or root, not both.")
+        self.data_root = Path(data_root if data_root is not None else root)
         self.transform = transform
         self.sample_slices = sample_slices
 
@@ -90,28 +101,34 @@ class MMDataset(Dataset):
         # Collect all frame files under each patient
         self.vol_paths = []
         for patient_dir in self.patient_dirs:
-            frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
-            #frame_files = [p for p in patient_dir.glob("*_frame01.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
+            frame_files = [
+                p
+                for p in patient_dir.glob("*_frame*.nii.gz")
+                if re.search(r"_frame\d+\.nii\.gz$", str(p))
+            ]
+            # frame_files = [p for p in patient_dir.glob("*_frame01.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
             for f in frame_files:
                 self.vol_paths.append((patient_dir.name, f))
 
         if len(self.vol_paths) == 0:
-            raise RuntimeError(f'No NIfTI files found in {data_root}.')
+            raise RuntimeError(f"No NIfTI files found in {data_root}.")
 
         self.patient_slices = {}  # Group slices by patient
         for p in self.vol_paths:
             data = self.load_nifti(str(p[1]))
             if data.ndim != 3:
-                raise RuntimeError('Unexpected NIfTI dimensionality: ' + str(data.shape))
+                raise RuntimeError(
+                    "Unexpected NIfTI dimensionality: " + str(data.shape)
+                )
             # Determine slice axis and indices
             if data.shape[2] < max(data.shape[0], data.shape[1]):
-                num_slices = data.shape[2];
+                num_slices = data.shape[2]
                 saxis = 2
             elif data.shape[0] < max(data.shape[1], data.shape[2]):
-                num_slices = data.shape[0];
+                num_slices = data.shape[0]
                 saxis = 0
             else:
-                num_slices = data.shape[1];
+                num_slices = data.shape[1]
                 saxis = 1
 
             slice_indices = list(range(num_slices))
@@ -120,7 +137,7 @@ class MMDataset(Dataset):
 
             frame = str(p[1]).split(".")[0].split("_")[-1]
             ## making data independent at the frame level
-            patient_id = p[0]+"_"+frame
+            patient_id = p[0] + "_" + frame
 
             if patient_id not in self.patient_slices:
                 self.patient_slices[patient_id] = []
@@ -128,7 +145,6 @@ class MMDataset(Dataset):
                 self.patient_slices[patient_id].append((str(p[1]), int(s), int(saxis)))
 
         self.patient_ids = list(self.patient_slices.keys())
-
 
     def __len__(self):
         return len(self.patient_ids)
@@ -175,11 +191,12 @@ class MMDataset(Dataset):
         """Load a NIfTI file as float32 numpy array."""
         return nib.load(str(path)).get_fdata(dtype=np.float32)
 
+
 class ACDCDataset(Dataset):
     def __init__(self, root, transform=None, sample_slices=None):
         self.root = Path(root)
         self.transform = transform
-        self.vol_paths = sorted(self.root.glob('*.nii*'))
+        self.vol_paths = sorted(self.root.glob("*.nii*"))
         self.sample_slices = sample_slices
         self.index = self._build_index()
 
@@ -213,5 +230,6 @@ class ACDCDataset(Dataset):
         p1, p99 = np.percentile(img, [1, 99])
         img = np.clip((img - p1) / (p99 - p1), 0, 1)
         return img
+
 
 # .py
