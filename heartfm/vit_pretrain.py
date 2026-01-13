@@ -46,7 +46,7 @@ def main():
     parser.add_argument('--decoder-depth', type=int, default=4)
     parser.add_argument('--mask-ratio', type=float, default=0.75)
     parser.add_argument('--batch-size', type=int, default=64)
-    parser.add_argument('--epochs', type=int, default=20)
+    parser.add_argument('--n_epochs', type=int, default=20)
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--pretrain', action='store_true')
     parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu')
@@ -138,9 +138,9 @@ def main():
         # Create a figure for the plot
         plt.figure(figsize=(10, 6))
         best_loss = 1e9
-        for epoch in range(1, args.epochs + 1):
-            print(f'Pretrain Epoch {epoch}/{args.epochs}')
-            ## only visualize reconstructions every 10 epochs
+        for epoch in range(1, args.n_epochs + 1):
+            print(f'Pretrain Epoch {epoch}/{args.n_epochs}')
+            ## only visualize reconstructions every 10 n_epochs
             if epoch % 10 == 0:
                 save_file_training = os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_training')
                 save_file_testing = os.path.join(args.out_dir+"/recon/", f'reconstruction_epoch{epoch}_testing')
@@ -174,7 +174,7 @@ def main():
             # Log learning rate
             writer.add_scalar('Learning_Rate', optim.param_groups[0]['lr'], epoch)
 
-            # Log reconstruction images to TensorBoard every 10 epochs
+            # Log reconstruction images to TensorBoard every 10 n_epochs
             if epoch % 10 == 0 and save_file_training:
                 try:
                     # Read and log the saved reconstruction images

@@ -16,7 +16,7 @@ Dependencies:
 torch, torchvision, numpy, nibabel, pandas, tqdm, tensorboard, hydra-core, omegaconf
 
 Run example (pretrain):
-python vit_pretrain_hydra.py data.root=/path/to/mnm train.epochs=50 train.batch_size=256
+python vit_pretrain_hydra.py data.root=/path/to/mnm train.n_epochs=50 train.batch_size=256
 """
 
 import os
@@ -148,7 +148,7 @@ def run(config: DictConfig) -> None:
     # Initialize learning rate scheduler (cosine annealing)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, 
-        T_max=config.train.epochs,
+        T_max=config.train.n_epochs,
         eta_min=config.train.lr * 0.01
     )
     
@@ -158,8 +158,8 @@ def run(config: DictConfig) -> None:
     
     best_train_loss = float('inf')
     best_test_loss = float('inf')
-    for epoch in range(1, config.train.epochs + 1):
-        logger.info(f'Pretrain Epoch {epoch}/{config.train.epochs}')
+    for epoch in range(1, config.train.n_epochs + 1):
+        logger.info(f'Pretrain Epoch {epoch}/{config.train.n_epochs}')
         
         # Determine if we should save reconstructions this epoch
         save_recon = (epoch % config.logging.save_recon_every == 0)
