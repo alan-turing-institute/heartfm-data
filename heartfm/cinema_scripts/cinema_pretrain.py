@@ -48,6 +48,7 @@ class MMDataset(Dataset):
     """Loads M&M NIfTI volumes and returns 2D short-axis slices.
     For MAE pretraining we only need images; for finetune we use labels CSV.
     """
+
     def __init__(self, data_root, transform=None, sample_slices=None):
         self.data_root = Path(data_root)
         self.transform = transform
@@ -60,39 +61,45 @@ class MMDataset(Dataset):
 
         # Collect all frame files under each patient
         self.vol_paths = []
-        
+
         for patient_dir in self.patient_dirs:
-            frame_files = [p for p in patient_dir.glob("*_frame*.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
-            #frame_files = [p for p in patient_dir.glob("*_frame01.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
+            frame_files = [
+                p
+                for p in patient_dir.glob("*_frame*.nii.gz")
+                if re.search(r"_frame\d+\.nii\.gz$", str(p))
+            ]
+            # frame_files = [p for p in patient_dir.glob("*_frame01.nii.gz") if re.search(r"_frame\d+\.nii\.gz$", str(p))]
             for f in frame_files:
                 self.vol_paths.append((patient_dir.name, f))
 
         if len(self.vol_paths) == 0:
-            raise RuntimeError(f'No NIfTI files found in {data_root}.')
+            raise RuntimeError(f"No NIfTI files found in {data_root}.")
 
         self.patient_slices = {}  # Group slices by patient
-    
+
         reader = sitk.ImageFileReader()
         for p in self.vol_paths:
             reader.SetFileName(str(p[1]))
             reader.ReadImageInformation()
-            size=list(reader.GetSize())
+            size = list(reader.GetSize())
             # logger.debug(f"1. Image size from SimpleITK: {size}.")
             z_dim = 2
             num_slices = size[z_dim]
-            
+
             slice_indices = list(range(num_slices))
             if self.sample_slices and self.sample_slices < num_slices:
                 slice_indices = sorted(random.sample(slice_indices, self.sample_slices))
 
             frame = str(p[1]).split(".")[0].split("_")[-1]
             ## making data independent at the frame level
-            patient_id = p[0]+"_"+frame
+            patient_id = p[0] + "_" + frame
 
             if patient_id not in self.patient_slices:
                 self.patient_slices[patient_id] = []
             for s in slice_indices:
-                self.patient_slices[patient_id].append((str(p[1]), int(s), int(z_dim)))  # (file_path, slice_index, slice_axis)
+                self.patient_slices[patient_id].append(
+                    (str(p[1]), int(s), int(z_dim))
+                )  # (file_path, slice_index, slice_axis)
 
         self.patient_ids = list(self.patient_slices.keys())
 
@@ -125,12 +132,11 @@ class MMDataset(Dataset):
             desired_size = size[:-1] + [1]
             reader.SetExtractIndex([0, 0, sidx])
             reader.SetExtractSize(desired_size)
-            
+
             image = np.transpose(sitk.GetArrayFromImage(reader.Execute()))  # HWD=1
             image = np.squeeze(image, axis=-1)  # H, W
             img_tensor2 = torch.from_numpy(image).float().unsqueeze(0)  # (C=1, H, W)
             imgs.append(img_tensor2)
-
 
         # Stack slices into (D, C, H, W) then permute to (C, H, W, D) for volume format
         imgs = torch.stack(imgs)  # (D, C, H, W)
@@ -141,12 +147,14 @@ class MMDataset(Dataset):
         if self.transform is not None:
             transformed = self.transform({"sax": imgs})
             if not isinstance(transformed, dict) or "sax" not in transformed:
-                raise RuntimeError("Expected dict with key 'sax' from dict-based transforms")
+                raise RuntimeError(
+                    "Expected dict with key 'sax' from dict-based transforms"
+                )
             imgs = transformed["sax"]
 
         # return a dict keyed by view name so RandZoomd / SpatialPadd (keys=('sax',)) work
         return {"sax": imgs}
-    
+
     # @staticmethod
     # def _normalize_slice(img):
     #     img = np.nan_to_num(img, nan=0.0)
@@ -167,7 +175,7 @@ class MMDataset(Dataset):
 
 def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
     """Get the dataloader for train or test split.
-    
+
     Args:
         config: configuration
         split: either 'train' or 'test'
@@ -182,14 +190,18 @@ def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
         data_dir = root_path / "test"
     else:
         raise ValueError(f"Unknown split: {split}")
-    
-    sax_paths = [f for f in data_dir.glob("**/*.nii.gz") if not str(f).endswith("_gt.nii.gz")]
-    
-    transform = Compose(  
+
+    sax_paths = [
+        f for f in data_dir.glob("**/*.nii.gz") if not str(f).endswith("_gt.nii.gz")
+    ]
+
+    transform = Compose(
         [
             RandZoomd(
                 keys=["sax"],
-                prob=config.transform.prob if split == "train" else 0.0,  # No augmentation for test
+                prob=(
+                    config.transform.prob if split == "train" else 0.0
+                ),  # No augmentation for test
                 mode="trilinear",
                 padding_mode="constant",
                 lazy=False,
@@ -200,7 +212,7 @@ def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
                 spatial_size=config.data.sax.patch_size,
                 method="end",
                 lazy=False,
-            )
+            ),
         ]
     )
     dataset = MMDataset(data_dir, transform=transform)
@@ -242,7 +254,7 @@ def pretrain_one_epoch(
     """
     enc_mask_ratio = config.train.enc_mask_ratio
     clip_grad = config.train.clip_grad if config.train.clip_grad > 0 else None
-    
+
     for i, batch in enumerate(dataloader):
         logger.debug(f"Epoch {epoch} | Iteration {i} | Batch: {batch.keys()}.")
         if i == 0:
@@ -265,7 +277,9 @@ def pretrain_one_epoch(
             min_lr=config.train.min_lr,
         )
         with torch.autocast("cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()):
-            loss, _, _, metrics = model({k: v.to(device) for k, v in batch.items()}, enc_mask_ratio)
+            loss, _, _, metrics = model(
+                {k: v.to(device) for k, v in batch.items()}, enc_mask_ratio
+            )
         metrics = {k: v.item() for k, v in metrics.items()}
 
         if torch.isnan(loss).any():
@@ -283,20 +297,20 @@ def pretrain_one_epoch(
 
         if torch.cuda.is_available():
             torch.cuda.synchronize()
-    
+
         metrics.update(
             {
                 "grad_norm": grad_norm.item(),
                 "lr": lr,
             },
         )
-        
+
         # Log metrics to TensorBoard
         global_step = epoch * len(dataloader) + i
         for metric_name, metric_value in metrics.items():
             writer.add_scalar(f"train/{metric_name}", metric_value, global_step)
         writer.add_scalar("train/loss", loss.item(), global_step)
-        
+
         # logger.info(f"Metrics: {metrics}.")
 
 
@@ -323,73 +337,91 @@ def evaluate_one_epoch(
     total_loss = 0.0
     all_metrics = {}
     n_batches = 0
-    
+
     with torch.no_grad():
         for i, batch in enumerate(dataloader):
-            with torch.autocast("cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()):
-                loss, _, _, metrics = model({k: v.to(device) for k, v in batch.items()}, enc_mask_ratio)
-            
+            with torch.autocast(
+                "cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()
+            ):
+                loss, _, _, metrics = model(
+                    {k: v.to(device) for k, v in batch.items()}, enc_mask_ratio
+                )
+
             if not torch.isnan(loss).any():
                 total_loss += loss.item()
                 n_batches += 1
-                
+
                 for k, v in metrics.items():
                     if k not in all_metrics:
                         all_metrics[k] = 0.0
                     all_metrics[k] += v.item()
-    
+
     # Average metrics
-    avg_metrics = {k: v / n_batches for k, v in all_metrics.items()} if n_batches > 0 else {}
-    avg_metrics["loss"] = total_loss / n_batches if n_batches > 0 else float('nan')
-    
+    avg_metrics = (
+        {k: v / n_batches for k, v in all_metrics.items()} if n_batches > 0 else {}
+    )
+    avg_metrics["loss"] = total_loss / n_batches if n_batches > 0 else float("nan")
+
     model.train()
     return avg_metrics
 
 
-@hydra.main(version_base=None, config_path="../../configs", config_name="cinema_pretrain")
+@hydra.main(
+    version_base=None, config_path="../../configs", config_name="cinema_pretrain"
+)
 def run(config: DictConfig) -> None:
     """Launch pre-training."""
     amp_dtype, device = get_amp_dtype_and_device()
     torch.manual_seed(config.seed)
 
     # Get Hydra's output directory
-    output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)    
+    output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)
 
     # Set up paths relative to Hydra output dir
-    ckpt_dir     = output_dir / "checkpoints"
-    tb_dir       = output_dir / "tensorboard"
+    ckpt_dir = output_dir / "checkpoints"
+    tb_dir = output_dir / "tensorboard"
     metrics_file = output_dir / "metrics.txt"
-    
+
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     tb_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # Initialize TensorBoard writer
     writer = SummaryWriter(log_dir=str(tb_dir))
-    
-    logger.info(f"Using device {device} with AMP dtype {amp_dtype}.")   
+
+    logger.info(f"Using device {device} with AMP dtype {amp_dtype}.")
     # logger.info(f"Config: {config}.")
     logger.info(f"TensorBoard logs will be saved to {tb_dir}.")
     logger.info(f"Metrics log will be saved to {metrics_file}.")
 
     train_dataloader = get_dataloader(config, split="train")
     test_dataloader = get_dataloader(config, split="test")
-    logger.info(f"Train dataset size: {len(train_dataloader.dataset)}, batches: {len(train_dataloader)}")
-    logger.info(f"Test dataset size: {len(test_dataloader.dataset)}, batches: {len(test_dataloader)}")
-    
+    logger.info(
+        f"Train dataset size: {len(train_dataloader.dataset)}, batches: {len(train_dataloader)}"
+    )
+    logger.info(
+        f"Test dataset size: {len(test_dataloader.dataset)}, batches: {len(test_dataloader)}"
+    )
+
     model = get_model(config)
     model.to(device)
-    
+
     # Add model graph to TensorBoard
     try:
         sample_batch = next(iter(train_dataloader))
         sample_input = {k: v.to(device) for k, v in sample_batch.items()}
-        writer.add_graph(model, input_to_model=(sample_input, config.train.enc_mask_ratio))
+        writer.add_graph(
+            model, input_to_model=(sample_input, config.train.enc_mask_ratio)
+        )
         # logger.info("Model graph added to TensorBoard.")
     except Exception as e:
         logger.warning(f"Could not add model graph to TensorBoard: {e}")
-    
-    param_groups = param_groups_weight_decay(model=model, weight_decay=config.train.weight_decay)
-    optimizer = torch.optim.AdamW(param_groups, lr=config.train.lr, betas=config.train.betas)
+
+    param_groups = param_groups_weight_decay(
+        model=model, weight_decay=config.train.weight_decay
+    )
+    optimizer = torch.optim.AdamW(
+        param_groups, lr=config.train.lr, betas=config.train.betas
+    )
     loss_scaler = GradScaler()
 
     # Write metrics header
@@ -400,7 +432,7 @@ def run(config: DictConfig) -> None:
     for epoch in range(config.train.n_epochs):
         optimizer.zero_grad()
         logger.info(f"Starting epoch {epoch}/{config.train.n_epochs}")
-        
+
         # Training
         pretrain_one_epoch(
             model=model,
@@ -413,7 +445,7 @@ def run(config: DictConfig) -> None:
             epoch=epoch,
             writer=writer,
         )
-        
+
         # Evaluation on test set
         logger.info(f"Evaluating on test set after epoch {epoch}")
         test_metrics = evaluate_one_epoch(
@@ -423,23 +455,24 @@ def run(config: DictConfig) -> None:
             amp_dtype=amp_dtype,
             enc_mask_ratio=config.train.enc_mask_ratio,
         )
-        
+
         # Log test metrics to TensorBoard
         for metric_name, metric_value in test_metrics.items():
             writer.add_scalar(f"test/{metric_name}", metric_value, epoch)
-        
+
         # Log test metrics to file and console
         logger.info(f"Epoch {epoch} Test Metrics: {test_metrics}")
         with open(metrics_file, "a") as f:
             f.write(f"{epoch},test,{test_metrics.get('loss', 'nan')},,,\n")
-        
+
         # Save checkpoint
         ckpt_path = ckpt_dir / f"ckpt_{epoch}.safetensors"
         save_file(model.state_dict(), ckpt_path)
         logger.info(f"Saved checkpoint of epoch {epoch} at {ckpt_path}.")
-    
+
     writer.close()
     logger.info("TensorBoard writer closed.")
+
 
 if __name__ == "__main__":
     run()  # pylint: disable=no-value-for-parameter

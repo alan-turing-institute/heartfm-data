@@ -30,4 +30,5 @@ jobs:
         run: uv run pytest -v
 
       - name: Lint code (optional)
-        run: uv pip install black && uv run black --check hearfm tests
+        run: uv pip install black && uv run black --check heartfm tests
+

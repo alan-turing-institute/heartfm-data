@@ -34,6 +34,7 @@ def test_transform_is_applied(tmp_path):
     nib.save(nifti, patient_dir / "patient_frame01.nii.gz")
 
     called = {}
+
     def dummy_transform(x):
         called["ok"] = True
         return x * 2
