@@ -77,8 +77,12 @@ class MMDataset(Dataset):
     """Loads M&M NIfTI volumes and returns 2D short-axis slices.
     For MAE pretraining we only need images; for finetune we use labels CSV.
     """
-    def __init__(self, data_root, transform=None, sample_slices=None):
-        self.data_root = Path(data_root)
+    def __init__(self, data_root=None, *, root=None, transform=None, sample_slices=None):
+        if data_root is None and root is None:
+            raise ValueError("Either data_root or root must be provided.")
+        if data_root is not None and root is not None:
+            raise ValueError("Provide only one of data_root or root, not both.")
+        self.data_root = Path(data_root if data_root is not None else root)
         self.transform = transform
         self.sample_slices = sample_slices
 
