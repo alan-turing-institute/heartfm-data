@@ -24,7 +24,7 @@ jobs:
           pip install uv
 
       - name: Install package dependencies
-        run: uv sync
+        run: uv sync --extra test
 
       - name: Run tests
         run: uv run pytest -v
