@@ -20,7 +20,7 @@ dependencies = [
     "safetensors",
     "timm",
     "einops",
-    "CineMA @ git+https://github.com/mathpluscode/CineMA",
+    "CineMA @ git+https://github.com/mathpluscode/CineMA@6d7413322073acceca71f3bf5e66ec119687874f",
     "tensorboard"
 ]
 
@@ -36,5 +36,3 @@ allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["heartfm"]
-
-
