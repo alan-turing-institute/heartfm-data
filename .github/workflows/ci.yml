@@ -24,10 +24,11 @@ jobs:
           pip install uv
 
       - name: Install package dependencies
-        run: uv sync
+        run: uv sync --extra test
 
       - name: Run tests
         run: uv run pytest -v
 
       - name: Lint code (optional)
-        run: uv pip install black && uv run black --check hearfm tests
+        run: uv pip install black && uv run black --check heartfm tests
+

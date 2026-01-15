@@ -3,6 +3,9 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Distribution / packaging
+.DS_Store
+
 # C extensions
 *.so
 
@@ -214,7 +217,10 @@ datasets/
 venv_a100
 
 # Model outputs
+outputs/*
 outputs/**/*.pt
 outputs/**/*.pth
 outputs/**/*.ckpt
 outputs/**/*.safetensors
+*.log
+*.log.stats
