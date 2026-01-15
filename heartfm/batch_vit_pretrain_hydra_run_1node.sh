@@ -3,7 +3,7 @@
 
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
-#SBATCH --time 24:0:0
+#SBATCH --time 12:0:0
 #SBATCH --nodes 1 
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36

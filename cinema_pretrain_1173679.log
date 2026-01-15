@@ -1,0 +1,441 @@
+--------------------------------------
+
+
+New job: 1173679
+--------------------------------------
+GCCcore/12.3.0
+zlib/1.2.13-GCCcore-12.3.0
+binutils/2.40-GCCcore-12.3.0
+bzip2/1.0.8-GCCcore-12.3.0
+zlib/1.2.13-GCCcore-12.3.0
+ncurses/6.4-GCCcore-12.3.0
+libreadline/8.2-GCCcore-12.3.0
+ncurses/6.4-GCCcore-12.3.0
+Tcl/8.6.13-GCCcore-12.3.0
+SQLite/3.42.0-GCCcore-12.3.0
+XZ/5.4.2-GCCcore-12.3.0
+libffi/3.4.4-GCCcore-12.3.0
+OpenSSL/1.1
+Python/3.11.3-GCCcore-12.3.0
+CUDA/12.8.0
+/bask/projects/v/vjgo8416-heartfm/HeartFM/venv_a100/bin/python
+Obtaining file:///bask/projects/v/vjgo8416-heartfm/HeartFM
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Installing backend dependencies: started
+  Installing backend dependencies: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting cinema@ git+https://github.com/mathpluscode/CineMA
+  Cloning https://github.com/mathpluscode/CineMA to /tmp/pip-install-wm2yxnfc/cinema_1bf89857946748a4a9e4ed6405b160d2
+  Running command git clone --filter=blob:none --quiet https://github.com/mathpluscode/CineMA /tmp/pip-install-wm2yxnfc/cinema_1bf89857946748a4a9e4ed6405b160d2
+  Resolved https://github.com/mathpluscode/CineMA to commit 6d7413322073acceca71f3bf5e66ec119687874f
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: einops in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (0.8.1)
+Requirement already satisfied: hydra-core in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (1.3.2)
+Requirement already satisfied: matplotlib in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (3.10.8)
+Requirement already satisfied: monai in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (1.5.1)
+Requirement already satisfied: nibabel in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (5.3.3)
+Requirement already satisfied: numpy in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (2.4.0)
+Requirement already satisfied: omegaconf in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (2.3.0)
+Requirement already satisfied: pandas in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (2.3.3)
+Requirement already satisfied: pyyaml in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (6.0.3)
+Requirement already satisfied: safetensors in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (0.7.0)
+Requirement already satisfied: simpleitk in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (2.5.3)
+Requirement already satisfied: tensorboard in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (2.20.0)
+Requirement already satisfied: timm in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (1.0.22)
+Requirement already satisfied: torch in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (2.9.1)
+Requirement already satisfied: torchvision in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (0.24.1)
+Requirement already satisfied: tqdm in ./venv_a100/lib/python3.11/site-packages (from heartfm==0.1.0) (4.67.1)
+Requirement already satisfied: antlr4-python3-runtime==4.9.* in ./venv_a100/lib/python3.11/site-packages (from hydra-core->heartfm==0.1.0) (4.9.3)
+Requirement already satisfied: packaging in ./venv_a100/lib/python3.11/site-packages (from hydra-core->heartfm==0.1.0) (25.0)
+Requirement already satisfied: contourpy>=1.0.1 in ./venv_a100/lib/python3.11/site-packages (from matplotlib->heartfm==0.1.0) (1.3.3)
+Requirement already satisfied: cycler>=0.10 in ./venv_a100/lib/python3.11/site-packages (from matplotlib->heartfm==0.1.0) (0.12.1)
+Requirement already satisfied: fonttools>=4.22.0 in ./venv_a100/lib/python3.11/site-packages (from matplotlib->heartfm==0.1.0) (4.61.1)
+Requirement already satisfied: kiwisolver>=1.3.1 in ./venv_a100/lib/python3.11/site-packages (from matplotlib->heartfm==0.1.0) (1.4.9)
+Requirement already satisfied: pillow>=8 in ./venv_a100/lib/python3.11/site-packages (from matplotlib->heartfm==0.1.0) (12.1.0)
+Requirement already satisfied: pyparsing>=3 in ./venv_a100/lib/python3.11/site-packages (from matplotlib->heartfm==0.1.0) (3.3.1)
+Requirement already satisfied: python-dateutil>=2.7 in ./venv_a100/lib/python3.11/site-packages (from matplotlib->heartfm==0.1.0) (2.9.0.post0)
+Requirement already satisfied: filelock in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (3.20.2)
+Requirement already satisfied: typing-extensions>=4.10.0 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (4.15.0)
+Requirement already satisfied: sympy>=1.13.3 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (3.6.1)
+Requirement already satisfied: jinja2 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (3.1.6)
+Requirement already satisfied: fsspec>=0.8.5 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (2025.12.0)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.93 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (12.8.93)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.90 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (12.8.90)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.90 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (12.8.90)
+Requirement already satisfied: nvidia-cudnn-cu12==9.10.2.21 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (9.10.2.21)
+Requirement already satisfied: nvidia-cublas-cu12==12.8.4.1 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (12.8.4.1)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.3.83 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (11.3.3.83)
+Requirement already satisfied: nvidia-curand-cu12==10.3.9.90 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (10.3.9.90)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.3.90 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (11.7.3.90)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.8.93 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (12.5.8.93)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.7.1 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (0.7.1)
+Requirement already satisfied: nvidia-nccl-cu12==2.27.5 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (2.27.5)
+Requirement already satisfied: nvidia-nvshmem-cu12==3.3.20 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (3.3.20)
+Requirement already satisfied: nvidia-nvtx-cu12==12.8.90 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (12.8.90)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.93 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (12.8.93)
+Requirement already satisfied: nvidia-cufile-cu12==1.13.1.3 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (1.13.1.3)
+Requirement already satisfied: triton==3.5.1 in ./venv_a100/lib/python3.11/site-packages (from torch->heartfm==0.1.0) (3.5.1)
+Requirement already satisfied: importlib-resources>=5.12 in ./venv_a100/lib/python3.11/site-packages (from nibabel->heartfm==0.1.0) (6.5.2)
+Requirement already satisfied: pytz>=2020.1 in ./venv_a100/lib/python3.11/site-packages (from pandas->heartfm==0.1.0) (2025.2)
+Requirement already satisfied: tzdata>=2022.7 in ./venv_a100/lib/python3.11/site-packages (from pandas->heartfm==0.1.0) (2025.3)
+Requirement already satisfied: absl-py>=0.4 in ./venv_a100/lib/python3.11/site-packages (from tensorboard->heartfm==0.1.0) (2.3.1)
+Requirement already satisfied: grpcio>=1.48.2 in ./venv_a100/lib/python3.11/site-packages (from tensorboard->heartfm==0.1.0) (1.76.0)
+Requirement already satisfied: markdown>=2.6.8 in ./venv_a100/lib/python3.11/site-packages (from tensorboard->heartfm==0.1.0) (3.10)
+Requirement already satisfied: protobuf!=4.24.0,>=3.19.6 in ./venv_a100/lib/python3.11/site-packages (from tensorboard->heartfm==0.1.0) (6.33.2)
+Requirement already satisfied: setuptools>=41.0.0 in ./venv_a100/lib/python3.11/site-packages (from tensorboard->heartfm==0.1.0) (65.5.0)
+Requirement already satisfied: tensorboard-data-server<0.8.0,>=0.7.0 in ./venv_a100/lib/python3.11/site-packages (from tensorboard->heartfm==0.1.0) (0.7.2)
+Requirement already satisfied: werkzeug>=1.0.1 in ./venv_a100/lib/python3.11/site-packages (from tensorboard->heartfm==0.1.0) (3.1.4)
+Requirement already satisfied: huggingface_hub in ./venv_a100/lib/python3.11/site-packages (from timm->heartfm==0.1.0) (1.2.3)
+Requirement already satisfied: six>=1.5 in ./venv_a100/lib/python3.11/site-packages (from python-dateutil>=2.7->matplotlib->heartfm==0.1.0) (1.17.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./venv_a100/lib/python3.11/site-packages (from sympy>=1.13.3->torch->heartfm==0.1.0) (1.3.0)
+Requirement already satisfied: markupsafe>=2.1.1 in ./venv_a100/lib/python3.11/site-packages (from werkzeug>=1.0.1->tensorboard->heartfm==0.1.0) (3.0.3)
+Requirement already satisfied: hf-xet<2.0.0,>=1.2.0 in ./venv_a100/lib/python3.11/site-packages (from huggingface_hub->timm->heartfm==0.1.0) (1.2.0)
+Requirement already satisfied: httpx<1,>=0.23.0 in ./venv_a100/lib/python3.11/site-packages (from huggingface_hub->timm->heartfm==0.1.0) (0.28.1)
+Requirement already satisfied: shellingham in ./venv_a100/lib/python3.11/site-packages (from huggingface_hub->timm->heartfm==0.1.0) (1.5.4)
+Requirement already satisfied: typer-slim in ./venv_a100/lib/python3.11/site-packages (from huggingface_hub->timm->heartfm==0.1.0) (0.21.0)
+Requirement already satisfied: anyio in ./venv_a100/lib/python3.11/site-packages (from httpx<1,>=0.23.0->huggingface_hub->timm->heartfm==0.1.0) (4.12.0)
+Requirement already satisfied: certifi in ./venv_a100/lib/python3.11/site-packages (from httpx<1,>=0.23.0->huggingface_hub->timm->heartfm==0.1.0) (2026.1.4)
+Requirement already satisfied: httpcore==1.* in ./venv_a100/lib/python3.11/site-packages (from httpx<1,>=0.23.0->huggingface_hub->timm->heartfm==0.1.0) (1.0.9)
+Requirement already satisfied: idna in ./venv_a100/lib/python3.11/site-packages (from httpx<1,>=0.23.0->huggingface_hub->timm->heartfm==0.1.0) (3.11)
+Requirement already satisfied: h11>=0.16 in ./venv_a100/lib/python3.11/site-packages (from httpcore==1.*->httpx<1,>=0.23.0->huggingface_hub->timm->heartfm==0.1.0) (0.16.0)
+Requirement already satisfied: click>=8.0.0 in ./venv_a100/lib/python3.11/site-packages (from typer-slim->huggingface_hub->timm->heartfm==0.1.0) (8.3.1)
+Building wheels for collected packages: heartfm
+  Building editable for heartfm (pyproject.toml): started
+  Building editable for heartfm (pyproject.toml): finished with status 'done'
+  Created wheel for heartfm: filename=heartfm-0.1.0-py3-none-any.whl size=1179 sha256=bb296537623bfd193f23db1e04d10146330b083b4f9ccdcaa7dc9d523a19b1d2
+  Stored in directory: /tmp/pip-ephem-wheel-cache-2j54hfxj/wheels/a3/57/a4/69584041925e71c023ecbbfd58273ad962b9bfb227863dca7d
+Successfully built heartfm
+Installing collected packages: heartfm
+  Attempting uninstall: heartfm
+    Found existing installation: heartfm 0.1.0
+    Uninstalling heartfm-0.1.0:
+      Successfully uninstalled heartfm-0.1.0
+Successfully installed heartfm-0.1.0
+
+[notice] A new release of pip available: 22.3.1 -> 25.3
+[notice] To update, run: pip install --upgrade pip
+MainThread-978168 | 2026-01-06 20:16:02-cinema.device-get_amp_dtype_and_device:66 | [INFO] Using bfloat16 for automatic mixed precision.
+MainThread-978168 | 2026-01-06 20:16:02-__main__-run:369 | [INFO] Using device cuda with AMP dtype torch.bfloat16.
+MainThread-978168 | 2026-01-06 20:16:02-__main__-run:371 | [INFO] TensorBoard logs will be saved to /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/tensorboard.
+MainThread-978168 | 2026-01-06 20:16:02-__main__-run:372 | [INFO] Metrics log will be saved to /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/metrics.txt.
+MainThread-978168 | 2026-01-06 20:19:59-__main__-run:376 | [INFO] Train dataset size: 2624, batches: 328
+MainThread-978168 | 2026-01-06 20:19:59-__main__-run:377 | [INFO] Test dataset size: 3706, batches: 464
+Type 'Tuple[Dict[str, Tensor], float]' cannot be traced. Only Tensors and (possibly nested) Lists, Dicts, and Tuples of Tensors can be traced
+Error occurs, No graph saved
+MainThread-978168 | 2026-01-06 20:20:08-__main__-run:389 | [WARNING] Could not add model graph to TensorBoard: Type 'Tuple[Dict[str, Tensor], float]' cannot be traced. Only Tensors and (possibly nested) Lists, Dicts, and Tuples of Tensors can be traced
+MainThread-978168 | 2026-01-06 20:20:08-__main__-run:402 | [INFO] Starting epoch 0/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 20:22:42-__main__-run:418 | [INFO] Evaluating on test set after epoch 0
+MainThread-978168 | 2026-01-06 20:26:43-__main__-run:432 | [INFO] Epoch 0 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.055703908132774566, 'loss': 0.055703908132774566}
+MainThread-978168 | 2026-01-06 20:26:44-__main__-run:439 | [INFO] Saved checkpoint of epoch 0 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_0.safetensors.
+MainThread-978168 | 2026-01-06 20:26:44-__main__-run:402 | [INFO] Starting epoch 1/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 20:29:16-__main__-run:418 | [INFO] Evaluating on test set after epoch 1
+MainThread-978168 | 2026-01-06 20:33:13-__main__-run:432 | [INFO] Epoch 1 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.049658743335447945, 'loss': 0.049658743335447945}
+MainThread-978168 | 2026-01-06 20:33:14-__main__-run:439 | [INFO] Saved checkpoint of epoch 1 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_1.safetensors.
+MainThread-978168 | 2026-01-06 20:33:14-__main__-run:402 | [INFO] Starting epoch 2/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 20:35:48-__main__-run:418 | [INFO] Evaluating on test set after epoch 2
+MainThread-978168 | 2026-01-06 20:39:50-__main__-run:432 | [INFO] Epoch 2 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04895973929348562, 'loss': 0.04895973929348562}
+MainThread-978168 | 2026-01-06 20:39:50-__main__-run:439 | [INFO] Saved checkpoint of epoch 2 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_2.safetensors.
+MainThread-978168 | 2026-01-06 20:39:50-__main__-run:402 | [INFO] Starting epoch 3/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 20:42:27-__main__-run:418 | [INFO] Evaluating on test set after epoch 3
+MainThread-978168 | 2026-01-06 20:46:39-__main__-run:432 | [INFO] Epoch 3 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.05448148110560302, 'loss': 0.05448148110560302}
+MainThread-978168 | 2026-01-06 20:46:39-__main__-run:439 | [INFO] Saved checkpoint of epoch 3 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_3.safetensors.
+MainThread-978168 | 2026-01-06 20:46:39-__main__-run:402 | [INFO] Starting epoch 4/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 20:49:18-__main__-run:418 | [INFO] Evaluating on test set after epoch 4
+MainThread-978168 | 2026-01-06 20:53:23-__main__-run:432 | [INFO] Epoch 4 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.05203726323690779, 'loss': 0.05203726323690779}
+MainThread-978168 | 2026-01-06 20:53:24-__main__-run:439 | [INFO] Saved checkpoint of epoch 4 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_4.safetensors.
+MainThread-978168 | 2026-01-06 20:53:24-__main__-run:402 | [INFO] Starting epoch 5/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 20:56:05-__main__-run:418 | [INFO] Evaluating on test set after epoch 5
+MainThread-978168 | 2026-01-06 21:00:35-__main__-run:432 | [INFO] Epoch 5 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04719204822924502, 'loss': 0.04719204822924502}
+MainThread-978168 | 2026-01-06 21:00:35-__main__-run:439 | [INFO] Saved checkpoint of epoch 5 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_5.safetensors.
+MainThread-978168 | 2026-01-06 21:00:35-__main__-run:402 | [INFO] Starting epoch 6/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 21:03:42-__main__-run:418 | [INFO] Evaluating on test set after epoch 6
+MainThread-978168 | 2026-01-06 21:08:48-__main__-run:432 | [INFO] Epoch 6 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.046305357334043444, 'loss': 0.046305357334043444}
+MainThread-978168 | 2026-01-06 21:08:49-__main__-run:439 | [INFO] Saved checkpoint of epoch 6 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_6.safetensors.
+MainThread-978168 | 2026-01-06 21:08:49-__main__-run:402 | [INFO] Starting epoch 7/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 21:12:12-__main__-run:418 | [INFO] Evaluating on test set after epoch 7
+MainThread-978168 | 2026-01-06 21:17:05-__main__-run:432 | [INFO] Epoch 7 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.0490841818772706, 'loss': 0.0490841818772706}
+MainThread-978168 | 2026-01-06 21:17:05-__main__-run:439 | [INFO] Saved checkpoint of epoch 7 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_7.safetensors.
+MainThread-978168 | 2026-01-06 21:17:05-__main__-run:402 | [INFO] Starting epoch 8/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 21:20:01-__main__-run:418 | [INFO] Evaluating on test set after epoch 8
+MainThread-978168 | 2026-01-06 21:24:31-__main__-run:432 | [INFO] Epoch 8 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.05242769184907706, 'loss': 0.05242769184907706}
+MainThread-978168 | 2026-01-06 21:24:32-__main__-run:439 | [INFO] Saved checkpoint of epoch 8 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_8.safetensors.
+MainThread-978168 | 2026-01-06 21:24:32-__main__-run:402 | [INFO] Starting epoch 9/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 21:27:40-__main__-run:418 | [INFO] Evaluating on test set after epoch 9
+MainThread-978168 | 2026-01-06 21:32:31-__main__-run:432 | [INFO] Epoch 9 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04741328514727025, 'loss': 0.04741328514727025}
+MainThread-978168 | 2026-01-06 21:32:32-__main__-run:439 | [INFO] Saved checkpoint of epoch 9 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_9.safetensors.
+MainThread-978168 | 2026-01-06 21:32:32-__main__-run:402 | [INFO] Starting epoch 10/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 21:35:50-__main__-run:418 | [INFO] Evaluating on test set after epoch 10
+MainThread-978168 | 2026-01-06 21:40:46-__main__-run:432 | [INFO] Epoch 10 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04583385504846429, 'loss': 0.04583385504846429}
+MainThread-978168 | 2026-01-06 21:40:47-__main__-run:439 | [INFO] Saved checkpoint of epoch 10 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_10.safetensors.
+MainThread-978168 | 2026-01-06 21:40:47-__main__-run:402 | [INFO] Starting epoch 11/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 21:43:46-__main__-run:418 | [INFO] Evaluating on test set after epoch 11
+MainThread-978168 | 2026-01-06 21:48:37-__main__-run:432 | [INFO] Epoch 11 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.045567934325061225, 'loss': 0.045567934325061225}
+MainThread-978168 | 2026-01-06 21:48:37-__main__-run:439 | [INFO] Saved checkpoint of epoch 11 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_11.safetensors.
+MainThread-978168 | 2026-01-06 21:48:37-__main__-run:402 | [INFO] Starting epoch 12/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 21:51:50-__main__-run:418 | [INFO] Evaluating on test set after epoch 12
+MainThread-978168 | 2026-01-06 21:57:09-__main__-run:432 | [INFO] Epoch 12 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.0463312238470876, 'loss': 0.0463312238470876}
+MainThread-978168 | 2026-01-06 21:57:09-__main__-run:439 | [INFO] Saved checkpoint of epoch 12 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_12.safetensors.
+MainThread-978168 | 2026-01-06 21:57:09-__main__-run:402 | [INFO] Starting epoch 13/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:00:34-__main__-run:418 | [INFO] Evaluating on test set after epoch 13
+MainThread-978168 | 2026-01-06 22:05:47-__main__-run:432 | [INFO] Epoch 13 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.046620273171795595, 'loss': 0.046620273171795595}
+MainThread-978168 | 2026-01-06 22:05:47-__main__-run:439 | [INFO] Saved checkpoint of epoch 13 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_13.safetensors.
+MainThread-978168 | 2026-01-06 22:05:47-__main__-run:402 | [INFO] Starting epoch 14/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:08:48-__main__-run:418 | [INFO] Evaluating on test set after epoch 14
+MainThread-978168 | 2026-01-06 22:13:28-__main__-run:432 | [INFO] Epoch 14 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04733068284835538, 'loss': 0.04733068284835538}
+MainThread-978168 | 2026-01-06 22:13:29-__main__-run:439 | [INFO] Saved checkpoint of epoch 14 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_14.safetensors.
+MainThread-978168 | 2026-01-06 22:13:29-__main__-run:402 | [INFO] Starting epoch 15/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:16:33-__main__-run:418 | [INFO] Evaluating on test set after epoch 15
+MainThread-978168 | 2026-01-06 22:21:21-__main__-run:432 | [INFO] Epoch 15 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.05085114790287254, 'loss': 0.05085114790287254}
+MainThread-978168 | 2026-01-06 22:21:22-__main__-run:439 | [INFO] Saved checkpoint of epoch 15 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_15.safetensors.
+MainThread-978168 | 2026-01-06 22:21:22-__main__-run:402 | [INFO] Starting epoch 16/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:24:46-__main__-run:418 | [INFO] Evaluating on test set after epoch 16
+MainThread-978168 | 2026-01-06 22:29:26-__main__-run:432 | [INFO] Epoch 16 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04883193230288553, 'loss': 0.04883193230288553}
+MainThread-978168 | 2026-01-06 22:29:26-__main__-run:439 | [INFO] Saved checkpoint of epoch 16 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_16.safetensors.
+MainThread-978168 | 2026-01-06 22:29:26-__main__-run:402 | [INFO] Starting epoch 17/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:32:19-__main__-run:418 | [INFO] Evaluating on test set after epoch 17
+MainThread-978168 | 2026-01-06 22:37:04-__main__-run:432 | [INFO] Epoch 17 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04814194467978488, 'loss': 0.04814194467978488}
+MainThread-978168 | 2026-01-06 22:37:04-__main__-run:439 | [INFO] Saved checkpoint of epoch 17 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_17.safetensors.
+MainThread-978168 | 2026-01-06 22:37:04-__main__-run:402 | [INFO] Starting epoch 18/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:40:20-__main__-run:418 | [INFO] Evaluating on test set after epoch 18
+MainThread-978168 | 2026-01-06 22:45:09-__main__-run:432 | [INFO] Epoch 18 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04764213506132364, 'loss': 0.04764213506132364}
+MainThread-978168 | 2026-01-06 22:45:09-__main__-run:439 | [INFO] Saved checkpoint of epoch 18 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_18.safetensors.
+MainThread-978168 | 2026-01-06 22:45:09-__main__-run:402 | [INFO] Starting epoch 19/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:48:12-__main__-run:418 | [INFO] Evaluating on test set after epoch 19
+MainThread-978168 | 2026-01-06 22:52:38-__main__-run:432 | [INFO] Epoch 19 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04648911590880618, 'loss': 0.04648911590880618}
+MainThread-978168 | 2026-01-06 22:52:38-__main__-run:439 | [INFO] Saved checkpoint of epoch 19 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_19.safetensors.
+MainThread-978168 | 2026-01-06 22:52:38-__main__-run:402 | [INFO] Starting epoch 20/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 22:55:37-__main__-run:418 | [INFO] Evaluating on test set after epoch 20
+MainThread-978168 | 2026-01-06 22:59:55-__main__-run:432 | [INFO] Epoch 20 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04719786467191217, 'loss': 0.04719786467191217}
+MainThread-978168 | 2026-01-06 22:59:56-__main__-run:439 | [INFO] Saved checkpoint of epoch 20 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_20.safetensors.
+MainThread-978168 | 2026-01-06 22:59:56-__main__-run:402 | [INFO] Starting epoch 21/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:02:58-__main__-run:418 | [INFO] Evaluating on test set after epoch 21
+MainThread-978168 | 2026-01-06 23:07:49-__main__-run:432 | [INFO] Epoch 21 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.049666862625725054, 'loss': 0.049666862625725054}
+MainThread-978168 | 2026-01-06 23:07:49-__main__-run:439 | [INFO] Saved checkpoint of epoch 21 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_21.safetensors.
+MainThread-978168 | 2026-01-06 23:07:49-__main__-run:402 | [INFO] Starting epoch 22/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:11:00-__main__-run:418 | [INFO] Evaluating on test set after epoch 22
+MainThread-978168 | 2026-01-06 23:15:50-__main__-run:432 | [INFO] Epoch 22 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04709746391143136, 'loss': 0.04709746391143136}
+MainThread-978168 | 2026-01-06 23:15:51-__main__-run:439 | [INFO] Saved checkpoint of epoch 22 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_22.safetensors.
+MainThread-978168 | 2026-01-06 23:15:51-__main__-run:402 | [INFO] Starting epoch 23/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:18:49-__main__-run:418 | [INFO] Evaluating on test set after epoch 23
+MainThread-978168 | 2026-01-06 23:23:23-__main__-run:432 | [INFO] Epoch 23 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04747442072979977, 'loss': 0.04747442072979977}
+MainThread-978168 | 2026-01-06 23:23:24-__main__-run:439 | [INFO] Saved checkpoint of epoch 23 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_23.safetensors.
+MainThread-978168 | 2026-01-06 23:23:24-__main__-run:402 | [INFO] Starting epoch 24/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:26:36-__main__-run:418 | [INFO] Evaluating on test set after epoch 24
+MainThread-978168 | 2026-01-06 23:31:21-__main__-run:432 | [INFO] Epoch 24 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04661392225032865, 'loss': 0.04661392225032865}
+MainThread-978168 | 2026-01-06 23:31:22-__main__-run:439 | [INFO] Saved checkpoint of epoch 24 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_24.safetensors.
+MainThread-978168 | 2026-01-06 23:31:22-__main__-run:402 | [INFO] Starting epoch 25/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:34:27-__main__-run:418 | [INFO] Evaluating on test set after epoch 25
+MainThread-978168 | 2026-01-06 23:39:17-__main__-run:432 | [INFO] Epoch 25 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04730237558773109, 'loss': 0.04730237558773109}
+MainThread-978168 | 2026-01-06 23:39:17-__main__-run:439 | [INFO] Saved checkpoint of epoch 25 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_25.safetensors.
+MainThread-978168 | 2026-01-06 23:39:17-__main__-run:402 | [INFO] Starting epoch 26/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:42:21-__main__-run:418 | [INFO] Evaluating on test set after epoch 26
+MainThread-978168 | 2026-01-06 23:46:47-__main__-run:432 | [INFO] Epoch 26 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04666798361496807, 'loss': 0.04666798361496807}
+MainThread-978168 | 2026-01-06 23:46:48-__main__-run:439 | [INFO] Saved checkpoint of epoch 26 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_26.safetensors.
+MainThread-978168 | 2026-01-06 23:46:48-__main__-run:402 | [INFO] Starting epoch 27/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:49:52-__main__-run:418 | [INFO] Evaluating on test set after epoch 27
+MainThread-978168 | 2026-01-06 23:54:48-__main__-run:432 | [INFO] Epoch 27 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.0475747825513626, 'loss': 0.0475747825513626}
+MainThread-978168 | 2026-01-06 23:54:49-__main__-run:439 | [INFO] Saved checkpoint of epoch 27 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_27.safetensors.
+MainThread-978168 | 2026-01-06 23:54:49-__main__-run:402 | [INFO] Starting epoch 28/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-06 23:58:07-__main__-run:418 | [INFO] Evaluating on test set after epoch 28
+MainThread-978168 | 2026-01-07 00:02:33-__main__-run:432 | [INFO] Epoch 28 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.048435953983651664, 'loss': 0.048435953983651664}
+MainThread-978168 | 2026-01-07 00:02:34-__main__-run:439 | [INFO] Saved checkpoint of epoch 28 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_28.safetensors.
+MainThread-978168 | 2026-01-07 00:02:34-__main__-run:402 | [INFO] Starting epoch 29/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:05:27-__main__-run:418 | [INFO] Evaluating on test set after epoch 29
+MainThread-978168 | 2026-01-07 00:09:42-__main__-run:432 | [INFO] Epoch 29 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04773743466297486, 'loss': 0.04773743466297486}
+MainThread-978168 | 2026-01-07 00:09:43-__main__-run:439 | [INFO] Saved checkpoint of epoch 29 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_29.safetensors.
+MainThread-978168 | 2026-01-07 00:09:43-__main__-run:402 | [INFO] Starting epoch 30/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:12:52-__main__-run:418 | [INFO] Evaluating on test set after epoch 30
+MainThread-978168 | 2026-01-07 00:17:15-__main__-run:432 | [INFO] Epoch 30 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04772236810772326, 'loss': 0.04772236810772326}
+MainThread-978168 | 2026-01-07 00:17:16-__main__-run:439 | [INFO] Saved checkpoint of epoch 30 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_30.safetensors.
+MainThread-978168 | 2026-01-07 00:17:16-__main__-run:402 | [INFO] Starting epoch 31/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:20:10-__main__-run:418 | [INFO] Evaluating on test set after epoch 31
+MainThread-978168 | 2026-01-07 00:24:14-__main__-run:432 | [INFO] Epoch 31 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.047171011470772066, 'loss': 0.047171011470772066}
+MainThread-978168 | 2026-01-07 00:24:14-__main__-run:439 | [INFO] Saved checkpoint of epoch 31 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_31.safetensors.
+MainThread-978168 | 2026-01-07 00:24:14-__main__-run:402 | [INFO] Starting epoch 32/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:27:00-__main__-run:418 | [INFO] Evaluating on test set after epoch 32
+MainThread-978168 | 2026-01-07 00:31:24-__main__-run:432 | [INFO] Epoch 32 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.046038459384300075, 'loss': 0.046038459384300075}
+MainThread-978168 | 2026-01-07 00:31:25-__main__-run:439 | [INFO] Saved checkpoint of epoch 32 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_32.safetensors.
+MainThread-978168 | 2026-01-07 00:31:25-__main__-run:402 | [INFO] Starting epoch 33/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:34:31-__main__-run:418 | [INFO] Evaluating on test set after epoch 33
+MainThread-978168 | 2026-01-07 00:39:17-__main__-run:432 | [INFO] Epoch 33 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04638031856076599, 'loss': 0.04638031856076599}
+MainThread-978168 | 2026-01-07 00:39:18-__main__-run:439 | [INFO] Saved checkpoint of epoch 33 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_33.safetensors.
+MainThread-978168 | 2026-01-07 00:39:18-__main__-run:402 | [INFO] Starting epoch 34/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:42:09-__main__-run:418 | [INFO] Evaluating on test set after epoch 34
+MainThread-978168 | 2026-01-07 00:46:30-__main__-run:432 | [INFO] Epoch 34 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04590214516341301, 'loss': 0.04590214516341301}
+MainThread-978168 | 2026-01-07 00:46:31-__main__-run:439 | [INFO] Saved checkpoint of epoch 34 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_34.safetensors.
+MainThread-978168 | 2026-01-07 00:46:31-__main__-run:402 | [INFO] Starting epoch 35/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:49:28-__main__-run:418 | [INFO] Evaluating on test set after epoch 35
+MainThread-978168 | 2026-01-07 00:53:54-__main__-run:432 | [INFO] Epoch 35 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04543490864031402, 'loss': 0.04543490864031402}
+MainThread-978168 | 2026-01-07 00:53:55-__main__-run:439 | [INFO] Saved checkpoint of epoch 35 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_35.safetensors.
+MainThread-978168 | 2026-01-07 00:53:55-__main__-run:402 | [INFO] Starting epoch 36/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 00:56:43-__main__-run:418 | [INFO] Evaluating on test set after epoch 36
+MainThread-978168 | 2026-01-07 01:01:13-__main__-run:432 | [INFO] Epoch 36 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.045397714466852104, 'loss': 0.045397714466852104}
+MainThread-978168 | 2026-01-07 01:01:13-__main__-run:439 | [INFO] Saved checkpoint of epoch 36 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_36.safetensors.
+MainThread-978168 | 2026-01-07 01:01:13-__main__-run:402 | [INFO] Starting epoch 37/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:03:58-__main__-run:418 | [INFO] Evaluating on test set after epoch 37
+MainThread-978168 | 2026-01-07 01:08:07-__main__-run:432 | [INFO] Epoch 37 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04494478496931622, 'loss': 0.04494478496931622}
+MainThread-978168 | 2026-01-07 01:08:07-__main__-run:439 | [INFO] Saved checkpoint of epoch 37 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_37.safetensors.
+MainThread-978168 | 2026-01-07 01:08:07-__main__-run:402 | [INFO] Starting epoch 38/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:11:14-__main__-run:418 | [INFO] Evaluating on test set after epoch 38
+MainThread-978168 | 2026-01-07 01:15:35-__main__-run:432 | [INFO] Epoch 38 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04449724881299611, 'loss': 0.04449724881299611}
+MainThread-978168 | 2026-01-07 01:15:35-__main__-run:439 | [INFO] Saved checkpoint of epoch 38 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_38.safetensors.
+MainThread-978168 | 2026-01-07 01:15:35-__main__-run:402 | [INFO] Starting epoch 39/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:18:29-__main__-run:418 | [INFO] Evaluating on test set after epoch 39
+MainThread-978168 | 2026-01-07 01:23:06-__main__-run:432 | [INFO] Epoch 39 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.044573266203675806, 'loss': 0.044573266203675806}
+MainThread-978168 | 2026-01-07 01:23:07-__main__-run:439 | [INFO] Saved checkpoint of epoch 39 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_39.safetensors.
+MainThread-978168 | 2026-01-07 01:23:07-__main__-run:402 | [INFO] Starting epoch 40/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:25:58-__main__-run:418 | [INFO] Evaluating on test set after epoch 40
+MainThread-978168 | 2026-01-07 01:30:15-__main__-run:432 | [INFO] Epoch 40 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.0443043103441596, 'loss': 0.0443043103441596}
+MainThread-978168 | 2026-01-07 01:30:15-__main__-run:439 | [INFO] Saved checkpoint of epoch 40 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_40.safetensors.
+MainThread-978168 | 2026-01-07 01:30:15-__main__-run:402 | [INFO] Starting epoch 41/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:33:17-__main__-run:418 | [INFO] Evaluating on test set after epoch 41
+MainThread-978168 | 2026-01-07 01:37:35-__main__-run:432 | [INFO] Epoch 41 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.0441125157602324, 'loss': 0.0441125157602324}
+MainThread-978168 | 2026-01-07 01:37:36-__main__-run:439 | [INFO] Saved checkpoint of epoch 41 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_41.safetensors.
+MainThread-978168 | 2026-01-07 01:37:36-__main__-run:402 | [INFO] Starting epoch 42/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:40:26-__main__-run:418 | [INFO] Evaluating on test set after epoch 42
+MainThread-978168 | 2026-01-07 01:44:44-__main__-run:432 | [INFO] Epoch 42 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04404029365355984, 'loss': 0.04404029365355984}
+MainThread-978168 | 2026-01-07 01:44:45-__main__-run:439 | [INFO] Saved checkpoint of epoch 42 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_42.safetensors.
+MainThread-978168 | 2026-01-07 01:44:45-__main__-run:402 | [INFO] Starting epoch 43/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:47:40-__main__-run:418 | [INFO] Evaluating on test set after epoch 43
+MainThread-978168 | 2026-01-07 01:51:56-__main__-run:432 | [INFO] Epoch 43 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04414552128231474, 'loss': 0.04414552128231474}
+MainThread-978168 | 2026-01-07 01:51:56-__main__-run:439 | [INFO] Saved checkpoint of epoch 43 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_43.safetensors.
+MainThread-978168 | 2026-01-07 01:51:56-__main__-run:402 | [INFO] Starting epoch 44/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 01:54:55-__main__-run:418 | [INFO] Evaluating on test set after epoch 44
+MainThread-978168 | 2026-01-07 01:59:20-__main__-run:432 | [INFO] Epoch 44 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04420423973351717, 'loss': 0.04420423973351717}
+MainThread-978168 | 2026-01-07 01:59:21-__main__-run:439 | [INFO] Saved checkpoint of epoch 44 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_44.safetensors.
+MainThread-978168 | 2026-01-07 01:59:21-__main__-run:402 | [INFO] Starting epoch 45/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 02:02:08-__main__-run:418 | [INFO] Evaluating on test set after epoch 45
+MainThread-978168 | 2026-01-07 02:06:19-__main__-run:432 | [INFO] Epoch 45 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04427993554493476, 'loss': 0.04427993554493476}
+MainThread-978168 | 2026-01-07 02:06:20-__main__-run:439 | [INFO] Saved checkpoint of epoch 45 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_45.safetensors.
+MainThread-978168 | 2026-01-07 02:06:20-__main__-run:402 | [INFO] Starting epoch 46/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 02:09:23-__main__-run:418 | [INFO] Evaluating on test set after epoch 46
+MainThread-978168 | 2026-01-07 02:13:43-__main__-run:432 | [INFO] Epoch 46 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04438772596467029, 'loss': 0.04438772596467029}
+MainThread-978168 | 2026-01-07 02:13:44-__main__-run:439 | [INFO] Saved checkpoint of epoch 46 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_46.safetensors.
+MainThread-978168 | 2026-01-07 02:13:44-__main__-run:402 | [INFO] Starting epoch 47/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 02:16:39-__main__-run:418 | [INFO] Evaluating on test set after epoch 47
+MainThread-978168 | 2026-01-07 02:20:57-__main__-run:432 | [INFO] Epoch 47 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04440247422036041, 'loss': 0.04440247422036041}
+MainThread-978168 | 2026-01-07 02:20:57-__main__-run:439 | [INFO] Saved checkpoint of epoch 47 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_47.safetensors.
+MainThread-978168 | 2026-01-07 02:20:57-__main__-run:402 | [INFO] Starting epoch 48/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 02:23:37-__main__-run:418 | [INFO] Evaluating on test set after epoch 48
+MainThread-978168 | 2026-01-07 02:27:56-__main__-run:432 | [INFO] Epoch 48 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.04443549887871306, 'loss': 0.04443549887871306}
+MainThread-978168 | 2026-01-07 02:27:56-__main__-run:439 | [INFO] Saved checkpoint of epoch 48 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_48.safetensors.
+MainThread-978168 | 2026-01-07 02:27:56-__main__-run:402 | [INFO] Starting epoch 49/50
+device: cuda
+amp_dtype: torch.bfloat16
+MainThread-978168 | 2026-01-07 02:30:48-__main__-run:418 | [INFO] Evaluating on test set after epoch 49
+MainThread-978168 | 2026-01-07 02:35:05-__main__-run:432 | [INFO] Epoch 49 Test Metrics: {'sax_target_mean': 0.18170692180765086, 'sax_target_std': 0.08152506578360395, 'sax_mse_loss': 0.0444344426946843, 'loss': 0.0444344426946843}
+MainThread-978168 | 2026-01-07 02:35:05-__main__-run:439 | [INFO] Saved checkpoint of epoch 49 at /bask/projects/v/vjgo8416-heartfm/HeartFM/outputs/cinema/pretrain/2026-01-06_20-16-01/checkpoints/ckpt_49.safetensors.
+MainThread-978168 | 2026-01-07 02:35:05-__main__-run:442 | [INFO] TensorBoard writer closed.
+--------------------------------------
+Job completed: 1173679
+--------------------------------------

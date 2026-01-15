@@ -1,0 +1,17 @@
++--------------------------------------------------------------------------+
+| Job on the Baskerville cluster:
+| Starting at Tue Jan  6 20:17:01 2026 for rybf4168(102756)
+| Identity jobid 1173682 jobname vit_pretrain
+| Running against project vjgo8416-heartfm and in partition baskerville-all
+| Requested cpu=144,mem=64G,node=1,billing=144,gres/gpu=4 - 12:00:00 walltime
+| Allocated cpu=144,mem=64G,node=1,billing=144,gres/gpu=4
+| Assigned to nodes bask-pg0307u10a
+| Command /bask/projects/v/vjgo8416-heartfm/HeartFM/heartfm/batch_vit_pretrain_hydra_run_1node.sh
+| WorkDir /bask/projects/v/vjgo8416-heartfm/HeartFM
++--------------------------------------------------------------------------+
++--------------------------------------------------------------------------+
+| Finished at Tue Jan  6 20:17:25 2026 for rybf4168(102756) on the Baskerville Cluster
+| Required (00:01.092 cputime, 1776K memory used) - 00:00:24 walltime
+| JobState COMPLETING - Reason None
+| Exitcode 0:15
++--------------------------------------------------------------------------+
