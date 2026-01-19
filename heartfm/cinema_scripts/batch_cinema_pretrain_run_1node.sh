@@ -3,11 +3,11 @@
 
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
-#SBATCH --time 0:20:0
+#SBATCH --time 01:00:0
 #SBATCH --nodes 1 
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36
-#SBATCH --mem 16G
+#SBATCH --mem 32G
 #SBATCH --ntasks-per-node 1
 #SBATCH --job-name cinema_pretrain
 #SBATCH --output logs_slurm/cinema_pretrain_%j.log

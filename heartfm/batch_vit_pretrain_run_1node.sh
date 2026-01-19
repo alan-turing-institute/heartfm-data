@@ -3,11 +3,11 @@
 
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
-#SBATCH --time 04:0:0
+#SBATCH --time 01:0:0
 #SBATCH --nodes 1 
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36
-#SBATCH --mem 16G
+#SBATCH --mem 32G
 #SBATCH --ntasks-per-node 1
 #SBATCH --job-name vit_pretrain
 #SBATCH --output logs_slurm/vit_pretrain_%j.log
@@ -38,7 +38,7 @@ export MNM_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/train
 export MNM_TEST_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/test
 
 # Run ViT pretraining
-python heartfm/vit_pretrain.py --data-root /bask/projects/v/vjgo8416-heartfm/data/MnM_processed/ --epochs 2 --batch-size 2 --pretrain
+python heartfm/vit_pretrain.py --data-root /bask/projects/v/vjgo8416-heartfm/data/MnM_processed/ --epochs 5 --batch-size 2 --pretrain
 
 echo "--------------------------------------"
 echo "Job completed: ${SLURM_JOB_ID}"
