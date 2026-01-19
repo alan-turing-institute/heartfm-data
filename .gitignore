@@ -222,5 +222,5 @@ outputs/**/*.pt
 outputs/**/*.pth
 outputs/**/*.ckpt
 outputs/**/*.safetensors
-*.log
-*.log.stats
+# *.log
+# *.log.stats
