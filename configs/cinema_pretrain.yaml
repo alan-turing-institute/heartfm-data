@@ -8,7 +8,7 @@ task: pretrain
 seed: 0
 grad_ckpt: True
 debug: True
-debug_n_subjects: 2
+debug_n_subjects: 3
 
 logging:
   out_dir:      ${output.checkpoints}
@@ -45,7 +45,7 @@ train:
   lr: 1e-3
   min_lr: 1e-6
   n_warmup_epochs: 1
-  n_epochs: 50
+  n_epochs: 3
   batch_size: 2
   enc_mask_ratio: 0.75
 
