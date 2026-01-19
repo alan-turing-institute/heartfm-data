@@ -10,7 +10,7 @@
 #SBATCH --mem 64G
 #SBATCH --ntasks-per-node 1
 #SBATCH --job-name vit_pretrain
-#SBATCH --output vit_pretrain_%j.log
+#SBATCH --output logs_slurm/vit_pretrain_%j.log
 # #SBATCH --reservation vjgo8416-heartfm
 
 echo "--------------------------------------"
