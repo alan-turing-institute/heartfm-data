@@ -3,10 +3,10 @@ defaults:
   - _self_
 
 debug: True
-debug_n_subjects: 3
+debug_n_subjects: 4
 
 train:
-  n_epochs: 2
+  n_epochs: 5
   batch_size: 2
   n_workers: 1
 
