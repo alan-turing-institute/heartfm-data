@@ -7,6 +7,8 @@ task: pretrain
 
 seed: 0
 grad_ckpt: True
+debug: True
+debug_n_subjects: 2
 
 logging:
   out_dir:      ${output.checkpoints}

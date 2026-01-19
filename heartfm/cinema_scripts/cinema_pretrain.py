@@ -49,15 +49,21 @@ class MMDataset(Dataset):
     For MAE pretraining we only need images; for finetune we use labels CSV.
     """
 
-    def __init__(self, data_root, transform=None, sample_slices=None):
+    def __init__(self, data_root, transform=None, sample_slices=None, max_subjects=None):
         self.data_root = Path(data_root)
         self.transform = transform
         self.sample_slices = sample_slices
+        self.max_subjects = max_subjects  # Add this parameter        
 
         # Collect all patient directories
         self.patient_dirs = sorted([p for p in self.data_root.iterdir() if p.is_dir()])
         if not self.patient_dirs:
             raise RuntimeError(f"No patient subdirectories found in {self.data_root}")
+        
+        # Limit number of subjects in debug mode
+        if self.max_subjects is not None:
+            self.patient_dirs = self.patient_dirs[:self.max_subjects]
+            logger.info(f"Debug mode: Limited to {len(self.patient_dirs)} subjects")        
 
         # Collect all frame files under each patient
         self.vol_paths = []
@@ -215,7 +221,11 @@ def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
             ),
         ]
     )
-    dataset = MMDataset(data_dir, transform=transform)
+
+    # Add max_subjects parameter for debug mode
+    max_subjects = config.get("debug_n_subjects") if config.get("debug", False) else None
+
+    dataset = MMDataset(data_dir, transform=transform, max_subjects=max_subjects)
     sampler = SequentialSampler(dataset)
     dataloader = DataLoader(
         dataset=dataset,
@@ -255,6 +265,9 @@ def pretrain_one_epoch(
     enc_mask_ratio = config.train.enc_mask_ratio
     clip_grad = config.train.clip_grad if config.train.clip_grad > 0 else None
 
+    total_loss = 0.0
+    n_batches = 0
+
     for i, batch in enumerate(dataloader):
         logger.debug(f"Epoch {epoch} | Iteration {i} | Batch: {batch.keys()}.")
         if i == 0:
@@ -286,6 +299,10 @@ def pretrain_one_epoch(
             logger.error(f"Got NaN loss, metrics are {metrics}.")
             continue
 
+        # Accumulate loss
+        total_loss += loss.item()
+        n_batches += 1
+
         grad_norm = loss_scaler(
             loss=loss,
             optimizer=optimizer,
@@ -309,9 +326,13 @@ def pretrain_one_epoch(
         global_step = epoch * len(dataloader) + i
         for metric_name, metric_value in metrics.items():
             writer.add_scalar(f"train/{metric_name}", metric_value, global_step)
-        writer.add_scalar("train/loss", loss.item(), global_step)
 
-        # logger.info(f"Metrics: {metrics}.")
+        writer.add_scalar("Learning_Rate", lr, global_step)
+
+    # Calculate and log average loss for the epoch
+    avg_loss = total_loss / n_batches if n_batches > 0 else float("nan")
+    writer.add_scalar("Loss/train", avg_loss, epoch)
+    logger.info(f"Epoch {epoch} Train Average Loss: {avg_loss:.4f}")
 
 
 def evaluate_one_epoch(
@@ -459,6 +480,7 @@ def run(config: DictConfig) -> None:
         # Log test metrics to TensorBoard
         for metric_name, metric_value in test_metrics.items():
             writer.add_scalar(f"test/{metric_name}", metric_value, epoch)
+        writer.add_scalar("Loss/test", test_metrics.get("loss", float("nan")), epoch)
 
         # Log test metrics to file and console
         logger.info(f"Epoch {epoch} Test Metrics: {test_metrics}")
