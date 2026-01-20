@@ -21,8 +21,8 @@ model:
   mask_ratio: 0.75
 
 train:
-  batch_size: 8
-  n_epochs: 50
+  batch_size: 2
+  n_epochs: 5
   lr: 1e-3
   device: cuda  # or cpu
 
