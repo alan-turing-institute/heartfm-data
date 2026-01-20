@@ -4,7 +4,7 @@
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
 #SBATCH --time 12:0:0
-#SBATCH --nodes 1 
+#SBATCH --nodes 1
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36
 #SBATCH --mem 64G
@@ -14,8 +14,8 @@
 # #SBATCH --reservation vjgo8416-heartfm
 
 echo "--------------------------------------"
-echo 
-echo 
+echo
+echo
 echo "New job: ${SLURM_JOB_ID}"
 echo "--------------------------------------"
 
