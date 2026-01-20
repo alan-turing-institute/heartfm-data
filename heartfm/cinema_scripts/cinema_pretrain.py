@@ -49,21 +49,23 @@ class MMDataset(Dataset):
     For MAE pretraining we only need images; for finetune we use labels CSV.
     """
 
-    def __init__(self, data_root, transform=None, sample_slices=None, max_subjects=None):
+    def __init__(
+        self, data_root, transform=None, sample_slices=None, max_subjects=None
+    ):
         self.data_root = Path(data_root)
         self.transform = transform
         self.sample_slices = sample_slices
-        self.max_subjects = max_subjects  # Add this parameter        
+        self.max_subjects = max_subjects  # Add this parameter
 
         # Collect all patient directories
         self.patient_dirs = sorted([p for p in self.data_root.iterdir() if p.is_dir()])
         if not self.patient_dirs:
             raise RuntimeError(f"No patient subdirectories found in {self.data_root}")
-        
+
         # Limit number of subjects in debug mode
         if self.max_subjects is not None:
-            self.patient_dirs = self.patient_dirs[:self.max_subjects]
-            logger.info(f"Debug mode: Limited to {len(self.patient_dirs)} subjects")        
+            self.patient_dirs = self.patient_dirs[: self.max_subjects]
+            logger.info(f"Debug mode: Limited to {len(self.patient_dirs)} subjects")
 
         # Collect all frame files under each patient
         self.vol_paths = []
@@ -223,7 +225,9 @@ def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
     )
 
     # Add max_subjects parameter for debug mode
-    max_subjects = config.get("debug_n_subjects") if config.get("debug", False) else None
+    max_subjects = (
+        config.get("debug_n_subjects") if config.get("debug", False) else None
+    )
 
     dataset = MMDataset(data_dir, transform=transform, max_subjects=max_subjects)
     sampler = SequentialSampler(dataset)
