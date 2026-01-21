@@ -12,3 +12,6 @@ train:
 
 logging:
   save_recon_every: 1 # Not implemented yet
+
+model:
+  size: custom
