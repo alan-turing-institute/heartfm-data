@@ -3,11 +3,11 @@
 
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
-#SBATCH --time 12:0:0
-#SBATCH --nodes 1
+#SBATCH --time 02:00:0
+#SBATCH --nodes 1 
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36
-#SBATCH --mem 64G
+#SBATCH --mem 16G
 #SBATCH --ntasks-per-node 1
 #SBATCH --job-name vit_pretrain
 #SBATCH --output logs_slurm/vit_pretrain_%j.log
