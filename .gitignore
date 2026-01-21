@@ -216,11 +216,14 @@ datasets/
 # Custom virtual environments
 venv_a100
 
-# Model outputs
-outputs/*
-outputs/**/*.pt
-outputs/**/*.pth
-outputs/**/*.ckpt
-outputs/**/*.safetensors
-# *.log
-# *.log.stats
+# Model and training outputs
+outputs/
+logs_slurm/
+*.log
+*.log.stats
+
+# Model checkpoints anywhere
+./**/*.pt
+./**/*.pth
+./**/*.ckpt
+./**/*.safetensors
