@@ -14,7 +14,7 @@ def test_mm_dataset_loading(tmp_path):
         nifti_path = patient_dir / f"patient_{i}_frame01.nii.gz"
         nib.save(nifti, nifti_path)
 
-    ds = MMDataset(root=tmp_path)
+    ds = MMDataset(data_root=tmp_path)
     assert len(ds.patient_ids) == 3
 
     # Each dataset item returns all slices for a patient stacked along dim0
@@ -39,7 +39,7 @@ def test_transform_is_applied(tmp_path):
         called["ok"] = True
         return x * 2
 
-    ds = MMDataset(root=tmp_path, sample_slices=1, transform=dummy_transform)
+    ds = MMDataset(data_root=tmp_path, sample_slices=1, transform=dummy_transform)
     first = ds[0]
     assert called["ok"]
     assert torch.allclose(first, ds[0])

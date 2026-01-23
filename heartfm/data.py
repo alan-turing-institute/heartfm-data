@@ -83,8 +83,6 @@ class MMDataset(Dataset):
 
     Args:
         data_root: Path to the root directory containing patient subdirectories.
-            (Deprecated: use `root` instead)
-        root: Path to the root directory containing patient subdirectories.
         transform: Optional transform to be applied on a sample.
         sample_slices: Number of slices to randomly sample from each volume.
             If None, all slices are used.
@@ -96,16 +94,13 @@ class MMDataset(Dataset):
         self,
         data_root=None,
         *,
-        root=None,
         transform=None,
         sample_slices=None,
         max_subjects=None,
     ):
-        if data_root is None and root is None:
-            raise ValueError("Either data_root or root must be provided.")
-        if data_root is not None and root is not None:
-            raise ValueError("Provide only one of data_root or root, not both.")
-        self.data_root = Path(data_root if data_root is not None else root)
+        if data_root is None:
+            raise ValueError("data_root must be provided.")
+        self.data_root = Path(data_root)
         self.transform = transform
         self.sample_slices = sample_slices
         self.max_subjects = max_subjects
