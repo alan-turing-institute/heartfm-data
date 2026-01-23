@@ -159,7 +159,7 @@ def run(config: DictConfig) -> None:
     best_train_loss = float("inf")
     best_test_loss = float("inf")
     for epoch in range(config.train.n_epochs):
-        logger.info(f"Pretrain Epoch {epoch}/{config.train.n_epochs-1}")
+        logger.info(f"Pretrain Epoch {epoch+1}/{config.train.n_epochs}")
 
         # Determine if we should save reconstructions this epoch
         save_recon = (epoch + 1) % config.logging.save_recon_every == 0
