@@ -76,8 +76,18 @@ def run(config: DictConfig) -> None:
     # Prepare data
     train_t, val_t = get_transforms(config.data.img_size)
 
+    # Get max_subjects parameter for debug mode
+    max_subjects = (
+        config.get("debug_n_subjects") if config.get("debug", False) else None
+    )
+
+    if max_subjects is not None:
+        logger.info(f"Debug mode: Limited to {max_subjects} subjects")
+
     train_dataset = MMDataset(
-        os.path.join(config.data.root, "train"), transform=train_t
+        os.path.join(config.data.root, "train"),
+        transform=train_t,
+        max_subjects=max_subjects,
     )
     train_sampler = RandomSampler(train_dataset)
     train_loader = DataLoader(
@@ -89,7 +99,11 @@ def run(config: DictConfig) -> None:
         sampler=train_sampler,
     )
 
-    test_dataset = MMDataset(os.path.join(config.data.root, "test"), transform=val_t)
+    test_dataset = MMDataset(
+        os.path.join(config.data.root, "test"),
+        transform=val_t,
+        max_subjects=max_subjects,
+    )
     test_sampler = SequentialSampler(test_dataset)
     test_loader = DataLoader(
         test_dataset,

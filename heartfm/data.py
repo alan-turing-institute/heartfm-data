@@ -83,7 +83,13 @@ class MMDataset(Dataset):
     """
 
     def __init__(
-        self, data_root=None, *, root=None, transform=None, sample_slices=None
+        self,
+        data_root=None,
+        *,
+        root=None,
+        transform=None,
+        sample_slices=None,
+        max_subjects=None,
     ):
         if data_root is None and root is None:
             raise ValueError("Either data_root or root must be provided.")
@@ -92,11 +98,16 @@ class MMDataset(Dataset):
         self.data_root = Path(data_root if data_root is not None else root)
         self.transform = transform
         self.sample_slices = sample_slices
+        self.max_subjects = max_subjects
 
         # Collect all patient directories
         self.patient_dirs = sorted([p for p in self.data_root.iterdir() if p.is_dir()])
         if not self.patient_dirs:
             raise RuntimeError(f"No patient subdirectories found in {self.data_root}")
+
+        # Limit number of subjects in debug mode
+        if self.max_subjects is not None:
+            self.patient_dirs = self.patient_dirs[: self.max_subjects]
 
         # Collect all frame files under each patient
         self.vol_paths = []
