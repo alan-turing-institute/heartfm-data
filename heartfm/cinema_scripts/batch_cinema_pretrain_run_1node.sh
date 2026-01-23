@@ -35,8 +35,7 @@ python -m pip install -e .
 
 # Run CineMA pretraining
 python heartfm/cinema_scripts/cinema_pretrain.py \
-    --config-name cinema_pretrain_debug \
-    data.root=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/
+    --config-name cinema_pretrain_debug
 
 echo "--------------------------------------"
 echo "Job completed: ${SLURM_JOB_ID}"
