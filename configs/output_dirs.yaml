@@ -15,5 +15,5 @@ output:
   base_dir: ${hydra:runtime.output_dir}
   checkpoints:     ${output.base_dir}/checkpoints
   tensorboard:     ${output.base_dir}/tensorboard
-  metrics:         ${output.base_dir}/metrics.txt
+  metrics:         ${output.base_dir}/metrics.csv
   reconstructions: ${output.base_dir}/reconstructions

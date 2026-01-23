@@ -456,7 +456,7 @@ def run(config: DictConfig) -> None:
     model.train(True)
     for epoch in range(config.train.n_epochs):
         optimizer.zero_grad()
-        logger.info(f"Starting epoch {epoch}/{config.train.n_epochs-1}")
+        logger.info(f"Starting epoch {epoch+1}/{config.train.n_epochs}")
 
         # Training
         pretrain_one_epoch(
