@@ -218,7 +218,8 @@ venv_a100
 
 # Model and training outputs
 outputs/
-logs_slurm/
+logs_slurm/*.log
+logs_slurm/*.log.stats
 *.log
 *.log.stats
 
