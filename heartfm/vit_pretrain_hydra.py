@@ -280,8 +280,8 @@ def run(config: DictConfig) -> None:
 
         # Update loss plot - create new figure each time
         fig, ax = plt.subplots(figsize=(10, 6))
-        ax.plot(range(epoch + 1), train_losses, label="Training Loss", color="blue")
-        ax.plot(range(epoch + 1), test_losses, label="Testing Loss", color="orange")
+        ax.plot(range(epoch), train_losses, label="Training Loss", color="blue")
+        ax.plot(range(epoch), test_losses, label="Testing Loss", color="orange")
         ax.set_xlabel("Epoch")
         ax.set_ylabel("Loss")
         ax.set_title("Training and Testing Loss Over Epochs")
