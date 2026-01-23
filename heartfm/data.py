@@ -80,6 +80,16 @@ def get_transforms(
 class MMDataset(Dataset):
     """Loads M&M NIfTI volumes and returns 2D short-axis slices.
     For MAE pretraining we only need images; for finetune we use labels CSV.
+
+    Args:
+        data_root: Path to the root directory containing patient subdirectories.
+            (Deprecated: use `root` instead)
+        root: Path to the root directory containing patient subdirectories.
+        transform: Optional transform to be applied on a sample.
+        sample_slices: Number of slices to randomly sample from each volume.
+            If None, all slices are used.
+        max_subjects: Maximum number of subjects to load. If None, all subjects
+            are loaded. Useful for debugging with a smaller dataset.
     """
 
     def __init__(
