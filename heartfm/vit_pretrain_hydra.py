@@ -38,9 +38,7 @@ from mae_model import MAE
 logger = logging.getLogger(__name__)
 
 
-@hydra.main(
-    version_base=None, config_path="../configs", config_name="vit_pretrain_config"
-)
+@hydra.main(version_base=None, config_path="../configs", config_name="vit_pretrain")
 def run(config: DictConfig) -> None:
     """Launch pre-training with Hydra configuration."""
 

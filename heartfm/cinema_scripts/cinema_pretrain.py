@@ -41,6 +41,7 @@ from cinema.optim import (
 if TYPE_CHECKING:
     from omegaconf import DictConfig
 logger = get_logger(__name__)
+logger.propagate = True  # Allow Hydra to capture logs
 # logger.setLevel("DEBUG")
 
 
