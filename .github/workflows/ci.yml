@@ -31,4 +31,3 @@ jobs:
 
       - name: Lint code (optional)
         run: uv pip install black && uv run black --check heartfm tests
-

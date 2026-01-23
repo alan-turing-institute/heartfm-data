@@ -158,11 +158,11 @@ def run(config: DictConfig) -> None:
 
     best_train_loss = float("inf")
     best_test_loss = float("inf")
-    for epoch in range(1, config.train.n_epochs + 1):
-        logger.info(f"Pretrain Epoch {epoch}/{config.train.n_epochs}")
+    for epoch in range(config.train.n_epochs):
+        logger.info(f"Pretrain Epoch {epoch+1}/{config.train.n_epochs}")
 
         # Determine if we should save reconstructions this epoch
-        save_recon = epoch % config.logging.save_recon_every == 0
+        save_recon = (epoch + 1) % config.logging.save_recon_every == 0
         save_file_training = (
             str(recon_dir / f"reconstruction_epoch{epoch}_training")
             if save_recon
@@ -266,8 +266,8 @@ def run(config: DictConfig) -> None:
 
         # Update loss plot - create new figure each time
         fig, ax = plt.subplots(figsize=(10, 6))
-        ax.plot(range(1, epoch + 1), train_losses, label="Training Loss", color="blue")
-        ax.plot(range(1, epoch + 1), test_losses, label="Testing Loss", color="orange")
+        ax.plot(range(epoch + 1), train_losses, label="Training Loss", color="blue")
+        ax.plot(range(epoch + 1), test_losses, label="Testing Loss", color="orange")
         ax.set_xlabel("Epoch")
         ax.set_ylabel("Loss")
         ax.set_title("Training and Testing Loss Over Epochs")

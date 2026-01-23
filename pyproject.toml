@@ -26,6 +26,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest"]
+dev = ["black", "pre-commit"]
 
 [build-system]
 requires = ["hatchling"]
