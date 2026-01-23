@@ -41,6 +41,7 @@ from cinema.optim import (
 if TYPE_CHECKING:
     from omegaconf import DictConfig
 logger = get_logger(__name__)
+logger.propagate = True  # Allow Hydra to capture logs
 # logger.setLevel("DEBUG")
 
 
@@ -55,7 +56,7 @@ class MMDataset(Dataset):
         self.data_root = Path(data_root)
         self.transform = transform
         self.sample_slices = sample_slices
-        self.max_subjects = max_subjects  # Add this parameter
+        self.max_subjects = max_subjects
 
         # Collect all patient directories
         self.patient_dirs = sorted([p for p in self.data_root.iterdir() if p.is_dir()])
@@ -456,7 +457,7 @@ def run(config: DictConfig) -> None:
     model.train(True)
     for epoch in range(config.train.n_epochs):
         optimizer.zero_grad()
-        logger.info(f"Starting epoch {epoch}/{config.train.n_epochs-1}")
+        logger.info(f"Starting epoch {epoch+1}/{config.train.n_epochs}")
 
         # Training
         pretrain_one_epoch(

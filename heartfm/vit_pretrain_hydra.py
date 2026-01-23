@@ -38,9 +38,7 @@ from mae_model import MAE
 logger = logging.getLogger(__name__)
 
 
-@hydra.main(
-    version_base=None, config_path="../configs", config_name="vit_pretrain_config"
-)
+@hydra.main(version_base=None, config_path="../configs", config_name="vit_pretrain")
 def run(config: DictConfig) -> None:
     """Launch pre-training with Hydra configuration."""
 
@@ -76,8 +74,18 @@ def run(config: DictConfig) -> None:
     # Prepare data
     train_t, val_t = get_transforms(config.data.img_size)
 
+    # Get max_subjects parameter for debug mode
+    max_subjects = (
+        config.get("debug_n_subjects") if config.get("debug", False) else None
+    )
+
+    if max_subjects is not None:
+        logger.info(f"Debug mode: Limited to {max_subjects} subjects")
+
     train_dataset = MMDataset(
-        os.path.join(config.data.root, "train"), transform=train_t
+        os.path.join(config.data.root, "train"),
+        transform=train_t,
+        max_subjects=max_subjects,
     )
     train_sampler = RandomSampler(train_dataset)
     train_loader = DataLoader(
@@ -89,7 +97,11 @@ def run(config: DictConfig) -> None:
         sampler=train_sampler,
     )
 
-    test_dataset = MMDataset(os.path.join(config.data.root, "test"), transform=val_t)
+    test_dataset = MMDataset(
+        os.path.join(config.data.root, "test"),
+        transform=val_t,
+        max_subjects=max_subjects,
+    )
     test_sampler = SequentialSampler(test_dataset)
     test_loader = DataLoader(
         test_dataset,
@@ -158,11 +170,11 @@ def run(config: DictConfig) -> None:
 
     best_train_loss = float("inf")
     best_test_loss = float("inf")
-    for epoch in range(1, config.train.n_epochs + 1):
-        logger.info(f"Pretrain Epoch {epoch}/{config.train.n_epochs}")
+    for epoch in range(config.train.n_epochs):
+        logger.info(f"Pretrain Epoch {epoch+1}/{config.train.n_epochs}")
 
         # Determine if we should save reconstructions this epoch
-        save_recon = epoch % config.logging.save_recon_every == 0
+        save_recon = (epoch + 1) % config.logging.save_recon_every == 0
         save_file_training = (
             str(recon_dir / f"reconstruction_epoch{epoch}_training")
             if save_recon
@@ -266,8 +278,8 @@ def run(config: DictConfig) -> None:
 
         # Update loss plot - create new figure each time
         fig, ax = plt.subplots(figsize=(10, 6))
-        ax.plot(range(1, epoch + 1), train_losses, label="Training Loss", color="blue")
-        ax.plot(range(1, epoch + 1), test_losses, label="Testing Loss", color="orange")
+        ax.plot(range(epoch), train_losses, label="Training Loss", color="blue")
+        ax.plot(range(epoch), test_losses, label="Testing Loss", color="orange")
         ax.set_xlabel("Epoch")
         ax.set_ylabel("Loss")
         ax.set_title("Training and Testing Loss Over Epochs")
