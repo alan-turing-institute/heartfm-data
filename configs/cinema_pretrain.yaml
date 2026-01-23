@@ -36,7 +36,7 @@ transform:
     translate_range: [64, 64]
 
 train:
-  n_workers: 0
+  n_workers: 7
   clip_grad: 5.0
   weight_decay: 0.05
   betas: [0.9, 0.95]
