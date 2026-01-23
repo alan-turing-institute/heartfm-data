@@ -14,8 +14,7 @@ logging:
   metrics_file: ${output.metrics}
 
 data:
-  # root: '/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/'  # Must be provided via command line or override
-  root: './datasets/processed_camila/MnM/'  # Example path; replace with actual data path
+  root: '/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/'  # Must be provided via command line or override
   sax:
     spacing: [1.0, 1.0, 10.0]
     patch_size: [192, 192, 16]
