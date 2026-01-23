@@ -1,0 +1,13 @@
+defaults:
+  - vit_pretrain
+  - _self_
+
+debug: True
+debug_n_subjects: 4
+
+train:
+  n_epochs: 5
+  batch_size: 2
+
+logging:
+  save_recon_every: 2

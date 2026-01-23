@@ -55,7 +55,7 @@ class MMDataset(Dataset):
         self.data_root = Path(data_root)
         self.transform = transform
         self.sample_slices = sample_slices
-        self.max_subjects = max_subjects  # Add this parameter
+        self.max_subjects = max_subjects
 
         # Collect all patient directories
         self.patient_dirs = sorted([p for p in self.data_root.iterdir() if p.is_dir()])

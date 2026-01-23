@@ -80,23 +80,39 @@ def get_transforms(
 class MMDataset(Dataset):
     """Loads M&M NIfTI volumes and returns 2D short-axis slices.
     For MAE pretraining we only need images; for finetune we use labels CSV.
+
+    Args:
+        data_root: Path to the root directory containing patient subdirectories.
+        transform: Optional transform to be applied on a sample.
+        sample_slices: Number of slices to randomly sample from each volume.
+            If None, all slices are used.
+        max_subjects: Maximum number of subjects to load. If None, all subjects
+            are loaded. Useful for debugging with a smaller dataset.
     """
 
     def __init__(
-        self, data_root=None, *, root=None, transform=None, sample_slices=None
+        self,
+        data_root=None,
+        *,
+        transform=None,
+        sample_slices=None,
+        max_subjects=None,
     ):
-        if data_root is None and root is None:
-            raise ValueError("Either data_root or root must be provided.")
-        if data_root is not None and root is not None:
-            raise ValueError("Provide only one of data_root or root, not both.")
-        self.data_root = Path(data_root if data_root is not None else root)
+        if data_root is None:
+            raise ValueError("data_root must be provided.")
+        self.data_root = Path(data_root)
         self.transform = transform
         self.sample_slices = sample_slices
+        self.max_subjects = max_subjects
 
         # Collect all patient directories
         self.patient_dirs = sorted([p for p in self.data_root.iterdir() if p.is_dir()])
         if not self.patient_dirs:
             raise RuntimeError(f"No patient subdirectories found in {self.data_root}")
+
+        # Limit number of subjects in debug mode
+        if self.max_subjects is not None:
+            self.patient_dirs = self.patient_dirs[: self.max_subjects]
 
         # Collect all frame files under each patient
         self.vol_paths = []
