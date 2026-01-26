@@ -159,7 +159,8 @@ def run(
     batch = {k: torch.from_numpy(v) for k, v in image_dict.items()}
 
     # forward
-    sax_slices = batch["sax"].shape[-1]
+    # sax_slices = batch["sax"].shape[-1]
+    sax_slices = 1
     batch = transform(batch)
     batch = {k: v[None, ...].to(device=device, dtype=dtype) for k, v in batch.items()}
     with (
