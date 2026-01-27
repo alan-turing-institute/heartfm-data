@@ -20,6 +20,7 @@ def plot_mae_reconstruction(
     reconstructed_dict: dict[str, torch.Tensor],
     masks_dict: dict[str, torch.Tensor],
     filepath: Path,
+    ckpt_path: Path | None = None,
 ) -> None:
     """Plot MAE reconstruction.
 
@@ -28,11 +29,17 @@ def plot_mae_reconstruction(
         reconstructed_dict: Dictionary of reconstructed images
         masks_dict: Dictionary of masks
         filepath: path to save the PNG file.
+        ckpt_path: Path to checkpoint file (optional, for title)
     """
     sax_slices = image_dict["sax"].shape[-1]
     n_rows = sax_slices
     n_cols = 4
     fig, axs = plt.subplots(n_rows, n_cols, figsize=(n_cols * 2, n_rows * 2), dpi=300)
+
+    # Add title with checkpoint path
+    if ckpt_path is not None:
+        fig.suptitle(f"Checkpoint: {ckpt_path}", fontsize=10, y=0.995)
+
     for i, view in enumerate(["sax"]):
         reconstructed = reconstructed_dict[view]
         image = image_dict[view]
@@ -185,6 +192,7 @@ def run(
         reconstructed_dict,
         masks_dict,
         output_dir / f"mae_recon_{patient_id}_epoch_{epoch_num}_frame{frame_idx}.png",
+        ckpt_path=ckpt_path,
     )
     plt.show(block=True)
 
@@ -215,12 +223,7 @@ if __name__ == "__main__":
         default="A5P5W0",
         help="Patient ID to process",
     )
-    parser.add_argument(
-        "--output_dir",
-        type=str,
-        default="outputs/cinema/pretrain/2026-01-25_06-59-07/recon/",
-        help="Directory to save outputs",
-    )
+
     args = parser.parse_args()
 
     ckpt_path = Path(args.ckpt_path)
