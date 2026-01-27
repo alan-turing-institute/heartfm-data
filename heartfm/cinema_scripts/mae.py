@@ -101,6 +101,7 @@ def run(
     config_path: Path,
     img_path: Path,
     output_dir: Path,
+    patient_id: str,
     frame_idx: int = 0,
     device: torch.device = torch.device("cpu"),
     dtype: torch.dtype = torch.float32,
@@ -112,6 +113,7 @@ def run(
         config_path: Path to config file
         data_path: Path to M&Ms SAX NIfTI file (e.g., patient_id_sax_t.nii.gz)
         output_dir: Directory to save output visualizations
+        patient_id: Patient ID to include in output filename
         frame_idx: Which time frame to reconstruct
         device: Device to run on
         dtype: Data type for computation
@@ -182,7 +184,7 @@ def run(
         batch,
         reconstructed_dict,
         masks_dict,
-        output_dir / f"mae_recon_epoch_{epoch_num}_frame{frame_idx}.png",
+        output_dir / f"mae_recon_{patient_id}_epoch_{epoch_num}_frame{frame_idx}.png",
     )
     plt.show(block=True)
 
@@ -248,6 +250,7 @@ if __name__ == "__main__":
             config_path=config_path,
             img_path=img_path,
             output_dir=output_dir,
+            patient_id=args.patient_id,
             frame_idx=frame_idx,
             device=device,
             dtype=dtype,
