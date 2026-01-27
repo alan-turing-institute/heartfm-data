@@ -30,7 +30,7 @@ def plot_mae_reconstruction(
         filepath: path to save the PNG file.
     """
     sax_slices = image_dict["sax"].shape[-1]
-    n_rows = sax_slices + 3
+    n_rows = sax_slices
     n_cols = 4
     fig, axs = plt.subplots(n_rows, n_cols, figsize=(n_cols * 2, n_rows * 2), dpi=300)
     for i, view in enumerate(["sax"]):
@@ -41,19 +41,12 @@ def plot_mae_reconstruction(
 
         if view == "sax":
             for j in range(sax_slices):
-                axs[3 + j, 0].set_ylabel(f"SAX slice {j}")
-                axs[3 + j, 0].imshow(image[..., j], cmap="gray")
-                axs[3 + j, 1].imshow(masked[..., j], cmap="gray")
-                axs[3 + j, 2].imshow(reconstructed[..., j], cmap="gray")
-                axs[3 + j, 3].imshow(error[..., j], cmap="gray")
-        else:
-            axs[i, 0].imshow(image, cmap="gray")
-            axs[i, 1].imshow(masked, cmap="gray")
-            axs[i, 2].imshow(reconstructed, cmap="gray")
-            axs[i, 3].imshow(error, cmap="gray")
-            axs[i, 0].set_ylabel(
-                {"lax_2c": "LAX 2C", "lax_3c": "LAX 3C", "lax_4c": "LAX 4C"}[view]
-            )
+                axs[j, 0].set_ylabel(f"SAX slice {j}")
+                axs[j, 0].imshow(image[..., j], cmap="gray")
+                axs[j, 1].imshow(masked[..., j], cmap="gray")
+                axs[j, 2].imshow(reconstructed[..., j], cmap="gray")
+                axs[j, 3].imshow(error[..., j], cmap="gray")
+
             if i == 0:
                 axs[i, 0].set_title("Original")
                 axs[i, 1].set_title("Masked")
@@ -154,13 +147,12 @@ def run(
     sax_image = np.transpose(sitk.GetArrayFromImage(sitk.ReadImage(img_path)))
 
     image_dict = {
-        "sax": sax_image[None, ..., frame_idx],
+        "sax": sax_image[None, ...],
     }
     batch = {k: torch.from_numpy(v) for k, v in image_dict.items()}
 
     # forward
-    # sax_slices = batch["sax"].shape[-1]
-    sax_slices = 1
+    sax_slices = batch["sax"].shape[-1]
     batch = transform(batch)
     batch = {k: v[None, ...].to(device=device, dtype=dtype) for k, v in batch.items()}
     with (
@@ -190,7 +182,7 @@ def run(
         batch,
         reconstructed_dict,
         masks_dict,
-        output_dir / f"mae_recon_epoch_{epoch_num}.png",
+        output_dir / f"mae_recon_epoch_{epoch_num}_frame{frame_idx}.png",
     )
     plt.show(block=True)
 
@@ -206,7 +198,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ckpt_path",
         type=str,
-        default="outputs/cinema/pretrain/2026-01-25_06-59-07/checkpoints/ckpt_0.safetensors",
+        default="outputs/cinema/pretrain/2026-01-25_06-59-07/checkpoints/ckpt_49.safetensors",
         help="Path to model checkpoint",
     )
     parser.add_argument(
