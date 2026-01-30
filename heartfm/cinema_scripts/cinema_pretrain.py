@@ -41,6 +41,7 @@ from cinema.optim import (
 from heartfm.cinema_scripts.utils.mae_recon import (
     reconstruct_images,
     plot_mae_reconstruction,
+    prepare_for_recon_and_plotting,
 )
 
 if TYPE_CHECKING:
@@ -308,10 +309,6 @@ def pretrain_one_epoch(
 
         if (epoch + 1) % save_recon_every == 0 and i == 0:
 
-            grid_size_dict = {
-                k: v.patch_embed.grid_size for k, v in model.enc_down_dict.items()
-            }
-
             sax_slices = batch["sax"].shape[-1]
 
             # Create new dicts for reconstruction (first sample only)
@@ -319,31 +316,26 @@ def pretrain_one_epoch(
             pred_recon = {k: v[0:1].detach() for k, v in pred_dict.items()}
             mask_recon = {k: v[0:1].detach() for k, v in enc_mask_dict.items()}
 
-            reconstructed_dict, masks_dict = reconstruct_images(
-                batch_recon,
-                pred_recon,
-                mask_recon,
-                model.dec_patch_size_dict,
-                grid_size_dict,
-                sax_slices,
+            fig_suptitle = f"Epoch {epoch} Reconstruction"
+
+            filepath = (
+                Path(writer.log_dir).parent / "recon" / f"recon_epoch_{epoch}.png"
             )
-            batch_recon = {
-                k: v.detach().to(torch.float32).cpu().numpy()[0, 0]
-                for k, v in batch_recon.items()
-            }
-            batch_recon["sax"] = batch_recon["sax"][..., :sax_slices]
-            img_write_dir = Path(writer.log_dir).parent / "recon"
-            img_write_dir.mkdir(parents=True, exist_ok=True)
-            # visualize
-            fig = plot_mae_reconstruction(
-                batch_recon,
-                reconstructed_dict,
-                masks_dict,
-                img_write_dir / f"mae_recon_epoch_{epoch}.png",
+
+            fig = prepare_for_recon_and_plotting(
+                model=model,
+                batch=batch_recon,
+                pred_dict=pred_recon,
+                enc_mask_dict=mask_recon,
+                sax_slices=sax_slices,
+                filepath=filepath,
+                fig_suptitle=fig_suptitle,
             )
 
             # Send figure to TensorBoard
-            writer.add_figure(f"Reconstruction/epoch_{epoch}", fig, global_step=epoch)
+            writer.add_figure(
+                f"Reconstruction/train_epoch_{epoch}", fig, global_step=epoch
+            )
 
         metrics = {k: v.item() for k, v in metrics.items()}
 
@@ -393,6 +385,9 @@ def evaluate_one_epoch(
     device: torch.device,
     amp_dtype: torch.dtype,
     enc_mask_ratio: float,
+    epoch: int,
+    writer: SummaryWriter,
+    save_recon_every: int = 5,
 ) -> dict:
     """Evaluate model on test/validation set.
 
@@ -402,6 +397,9 @@ def evaluate_one_epoch(
         device: device.
         amp_dtype: dtype for automatic mixed precision.
         enc_mask_ratio: encoder mask ratio.
+        epoch: current epoch.
+        writer: TensorBoard SummaryWriter.
+        save_recon_every: int = 5, save reconstruction every n epochs.
 
     Returns:
         Dictionary of averaged metrics.
@@ -416,8 +414,39 @@ def evaluate_one_epoch(
             with torch.autocast(
                 "cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()
             ):
-                loss, _, _, metrics = model(
+                loss, pred_dict, enc_mask_dict, metrics = model(
                     {k: v.to(device) for k, v in batch.items()}, enc_mask_ratio
+                )
+
+            if (epoch + 1) % save_recon_every == 0 and i == 0:
+                sax_slices = batch["sax"].shape[-1]
+
+                # Create new dicts for reconstruction (first sample only)
+                batch_recon = {k: v[0:1].detach() for k, v in batch.items()}
+                pred_recon = {k: v[0:1].detach() for k, v in pred_dict.items()}
+                mask_recon = {k: v[0:1].detach() for k, v in enc_mask_dict.items()}
+
+                fig_suptitle = f"Epoch {epoch} Test Reconstruction"
+
+                filepath = (
+                    Path(writer.log_dir).parent
+                    / "recon"
+                    / f"recon_test_epoch_{epoch}.png"
+                )
+
+                fig = prepare_for_recon_and_plotting(
+                    model=model,
+                    batch=batch_recon,
+                    pred_dict=pred_recon,
+                    enc_mask_dict=mask_recon,
+                    sax_slices=sax_slices,
+                    filepath=filepath,
+                    fig_suptitle=fig_suptitle,
+                )
+
+                # Send figure to TensorBoard
+                writer.add_figure(
+                    f"Reconstruction/test_epoch_{epoch}", fig, global_step=epoch
                 )
 
             if not torch.isnan(loss).any():
@@ -530,6 +559,9 @@ def run(config: DictConfig) -> None:
             device=device,
             amp_dtype=amp_dtype,
             enc_mask_ratio=config.train.enc_mask_ratio,
+            epoch=epoch,
+            writer=writer,
+            save_recon_every=save_recon_every,
         )
 
         # Log test metrics to TensorBoard

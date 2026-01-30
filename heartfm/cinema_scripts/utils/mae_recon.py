@@ -15,12 +15,56 @@ import argparse
 from safetensors.torch import load_file
 
 
+def prepare_for_recon_and_plotting(
+    model: CineMA,
+    batch: dict[str, torch.Tensor],
+    pred_dict: dict[str, torch.Tensor],
+    enc_mask_dict: dict[str, torch.Tensor],
+    sax_slices: int,
+    filepath: Path,
+    fig_suptitle: str,
+) -> plt.Figure:
+    """Prepare model for reconstruction and plotting."""
+
+    # If the directory for the filepath does not exist, create it
+    if not filepath.parent.exists():
+        filepath.parent.mkdir(parents=True, exist_ok=True)
+
+    grid_size_dict = {
+        k: v.patch_embed.grid_size for k, v in model.enc_down_dict.items()
+    }
+    reconstructed_dict, masks_dict = reconstruct_images(
+        batch,
+        pred_dict,
+        enc_mask_dict,
+        model.dec_patch_size_dict,
+        grid_size_dict,
+        sax_slices,
+    )
+    batch = {
+        k: v.detach().to(torch.float32).cpu().numpy()[0, 0] for k, v in batch.items()
+    }
+    batch["sax"] = batch["sax"][..., :sax_slices]
+
+    # visualize
+    fig = plot_mae_reconstruction(
+        batch,
+        reconstructed_dict,
+        masks_dict,
+        filepath,
+        fig_suptitle=fig_suptitle,
+    )
+    plt.show(block=True)
+
+    return fig
+
+
 def plot_mae_reconstruction(
     image_dict: dict[str, torch.Tensor],
     reconstructed_dict: dict[str, torch.Tensor],
     masks_dict: dict[str, torch.Tensor],
     filepath: Path,
-    ckpt_path: Path | None = None,
+    fig_suptitle: str,
 ) -> plt.Figure:
     """Plot MAE reconstruction.
 
@@ -29,7 +73,7 @@ def plot_mae_reconstruction(
         reconstructed_dict: Dictionary of reconstructed images
         masks_dict: Dictionary of masks
         filepath: path to save the PNG file.
-        ckpt_path: Path to checkpoint file (optional, for title)
+        fig_suptitle: Title for the figure.
 
     Returns:
         The matplotlib figure object for use with TensorBoard or other logging
@@ -40,8 +84,8 @@ def plot_mae_reconstruction(
     fig, axs = plt.subplots(n_rows, n_cols, figsize=(n_cols * 2, n_rows * 2), dpi=300)
 
     # Add title with checkpoint path
-    if ckpt_path is not None:
-        fig.suptitle(f"Checkpoint: {ckpt_path}", fontsize=10, y=0.995)
+    if fig_suptitle is not None:
+        fig.suptitle(fig_suptitle, fontsize=10, y=0.995)
 
     for i, view in enumerate(["sax"]):
         reconstructed = reconstructed_dict[view]
@@ -172,32 +216,21 @@ def run(
         torch.autocast("cuda", dtype=dtype, enabled=torch.cuda.is_available()),
     ):
         _, pred_dict, enc_mask_dict, _ = model(batch, enc_mask_ratio=0.75)
-        grid_size_dict = {
-            k: v.patch_embed.grid_size for k, v in model.enc_down_dict.items()
-        }
-        reconstructed_dict, masks_dict = reconstruct_images(
-            batch,
-            pred_dict,
-            enc_mask_dict,
-            model.dec_patch_size_dict,
-            grid_size_dict,
-            sax_slices,
-        )
-        batch = {
-            k: v.detach().to(torch.float32).cpu().numpy()[0, 0]
-            for k, v in batch.items()
-        }
-        batch["sax"] = batch["sax"][..., :sax_slices]
 
-    # visualize
-    plot_mae_reconstruction(
-        batch,
-        reconstructed_dict,
-        masks_dict,
-        output_dir / f"mae_recon_{patient_id}_epoch_{epoch_num}_frame{frame_idx}.png",
-        ckpt_path=ckpt_path,
+    filepath = (
+        output_dir / f"mae_recon_{patient_id}_epoch_{epoch_num}_frame{frame_idx}.png"
     )
-    plt.show(block=True)
+    fig_suptitle = "Checkpoint:" + ckpt_path.name
+
+    prepare_for_recon_and_plotting(
+        model=model,
+        batch=batch,
+        pred_dict=pred_dict,
+        enc_mask_dict=enc_mask_dict,
+        sax_slices=sax_slices,
+        filepath=filepath,
+        fig_suptitle=fig_suptitle,
+    )
 
 
 if __name__ == "__main__":
