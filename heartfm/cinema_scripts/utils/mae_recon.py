@@ -21,7 +21,7 @@ def plot_mae_reconstruction(
     masks_dict: dict[str, torch.Tensor],
     filepath: Path,
     ckpt_path: Path | None = None,
-) -> None:
+) -> plt.Figure:
     """Plot MAE reconstruction.
 
     Args:
@@ -30,6 +30,9 @@ def plot_mae_reconstruction(
         masks_dict: Dictionary of masks
         filepath: path to save the PNG file.
         ckpt_path: Path to checkpoint file (optional, for title)
+
+    Returns:
+        The matplotlib figure object for use with TensorBoard or other logging
     """
     sax_slices = image_dict["sax"].shape[-1]
     n_rows = sax_slices
@@ -67,7 +70,7 @@ def plot_mae_reconstruction(
     fig.tight_layout()
     fig.subplots_adjust(wspace=0, hspace=0)
     fig.savefig(filepath, dpi=300, bbox_inches="tight")
-    plt.close(fig)
+    return fig
 
 
 def reconstruct_images(

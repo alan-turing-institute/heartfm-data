@@ -38,6 +38,11 @@ from cinema.optim import (
     adjust_learning_rate,
 )
 
+from heartfm.cinema_scripts.utils.mae_recon import (
+    reconstruct_images,
+    plot_mae_reconstruction,
+)
+
 if TYPE_CHECKING:
     from omegaconf import DictConfig
 logger = get_logger(__name__)
@@ -253,6 +258,7 @@ def pretrain_one_epoch(
     config: DictConfig,
     epoch: int,
     writer: SummaryWriter,
+    save_recon_every: int = 5,
 ) -> None:
     """Train one epoch.
 
@@ -266,6 +272,7 @@ def pretrain_one_epoch(
         config: config.
         epoch: current epoch.
         writer: TensorBoard SummaryWriter.
+        save_recon_every: int = 5, save reconstruction every n epochs.
     """
     enc_mask_ratio = config.train.enc_mask_ratio
     clip_grad = config.train.clip_grad if config.train.clip_grad > 0 else None
@@ -295,9 +302,41 @@ def pretrain_one_epoch(
             min_lr=config.train.min_lr,
         )
         with torch.autocast("cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()):
-            loss, _, _, metrics = model(
+            loss, pred_dict, enc_mask_dict, metrics = model(
                 {k: v.to(device) for k, v in batch.items()}, enc_mask_ratio
             )
+
+        if (epoch + 1) % save_recon_every == 0 and i == 0:
+
+            grid_size_dict = {
+                k: v.patch_embed.grid_size for k, v in model.enc_down_dict.items()
+            }
+
+            sax_slices = batch["sax"].shape[-1]
+
+            reconstructed_dict, masks_dict = reconstruct_images(
+                batch,
+                pred_dict,
+                enc_mask_dict,
+                model.dec_patch_size_dict,
+                grid_size_dict,
+                sax_slices,
+            )
+            batch = {
+                k: v.detach().to(torch.float32).cpu().numpy()[0, 0]
+                for k, v in batch.items()
+            }
+            batch["sax"] = batch["sax"][..., :sax_slices]
+
+            img_write_dir = Path(writer.log_dir) / "recon"
+            # visualize
+            plot_mae_reconstruction(
+                batch,
+                reconstructed_dict,
+                masks_dict,
+                img_write_dir / f"mae_recon_epoch_{epoch}.png",
+            )
+
         metrics = {k: v.item() for k, v in metrics.items()}
 
         if torch.isnan(loss).any():
@@ -400,6 +439,8 @@ def run(config: DictConfig) -> None:
     amp_dtype, device = get_amp_dtype_and_device()
     torch.manual_seed(config.seed)
 
+    save_recon_every = config.logging.get("save_recon_every", 5)
+
     # Get Hydra's output directory
     output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)
 
@@ -470,6 +511,7 @@ def run(config: DictConfig) -> None:
             config=config,
             epoch=epoch,
             writer=writer,
+            save_recon_every=save_recon_every,
         )
 
         # Evaluation on test set
@@ -480,6 +522,7 @@ def run(config: DictConfig) -> None:
             device=device,
             amp_dtype=amp_dtype,
             enc_mask_ratio=config.train.enc_mask_ratio,
+            save_recon_every=save_recon_every,
         )
 
         # Log test metrics to TensorBoard
