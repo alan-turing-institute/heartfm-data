@@ -54,7 +54,7 @@ def prepare_for_recon_and_plotting(
         filepath,
         fig_suptitle=fig_suptitle,
     )
-    plt.show(block=True)
+    # plt.show(block=True)
 
     return fig
 

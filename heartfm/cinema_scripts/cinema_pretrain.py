@@ -319,7 +319,7 @@ def pretrain_one_epoch(
             fig_suptitle = f"Epoch {epoch} Reconstruction"
 
             filepath = (
-                Path(writer.log_dir).parent / "recon" / f"recon_epoch_{epoch}.png"
+                Path(writer.log_dir).parent / "recon" / f"recon_train_epoch_{epoch}.png"
             )
 
             fig = prepare_for_recon_and_plotting(
