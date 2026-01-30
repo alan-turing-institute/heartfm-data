@@ -314,28 +314,36 @@ def pretrain_one_epoch(
 
             sax_slices = batch["sax"].shape[-1]
 
+            # Create new dicts for reconstruction (first sample only)
+            batch_recon = {k: v[0:1].detach() for k, v in batch.items()}
+            pred_recon = {k: v[0:1].detach() for k, v in pred_dict.items()}
+            mask_recon = {k: v[0:1].detach() for k, v in enc_mask_dict.items()}
+
             reconstructed_dict, masks_dict = reconstruct_images(
-                batch,
-                pred_dict,
-                enc_mask_dict,
+                batch_recon,
+                pred_recon,
+                mask_recon,
                 model.dec_patch_size_dict,
                 grid_size_dict,
                 sax_slices,
             )
-            batch = {
+            batch_recon = {
                 k: v.detach().to(torch.float32).cpu().numpy()[0, 0]
-                for k, v in batch.items()
+                for k, v in batch_recon.items()
             }
-            batch["sax"] = batch["sax"][..., :sax_slices]
-
-            img_write_dir = Path(writer.log_dir) / "recon"
+            batch_recon["sax"] = batch_recon["sax"][..., :sax_slices]
+            img_write_dir = Path(writer.log_dir).parent / "recon"
+            img_write_dir.mkdir(parents=True, exist_ok=True)
             # visualize
-            plot_mae_reconstruction(
-                batch,
+            fig = plot_mae_reconstruction(
+                batch_recon,
                 reconstructed_dict,
                 masks_dict,
                 img_write_dir / f"mae_recon_epoch_{epoch}.png",
             )
+
+            # Send figure to TensorBoard
+            writer.add_figure(f"Reconstruction/epoch_{epoch}", fig, global_step=epoch)
 
         metrics = {k: v.item() for k, v in metrics.items()}
 
@@ -515,14 +523,13 @@ def run(config: DictConfig) -> None:
         )
 
         # Evaluation on test set
-        logger.info(f"Evaluating on test set after epoch {epoch}")
+        logger.info(f"Evaluating on test set after epoch {epoch+1}")
         test_metrics = evaluate_one_epoch(
             model=model,
             dataloader=test_dataloader,
             device=device,
             amp_dtype=amp_dtype,
             enc_mask_ratio=config.train.enc_mask_ratio,
-            save_recon_every=save_recon_every,
         )
 
         # Log test metrics to TensorBoard
