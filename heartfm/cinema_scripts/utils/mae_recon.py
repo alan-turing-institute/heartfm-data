@@ -1,6 +1,7 @@
 """Example script to reconstruct masked patches from M&M dataset."""
 
 from pathlib import Path
+import argparse
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -11,7 +12,6 @@ from monai.transforms import Compose, ScaleIntensityd, SpatialPadd
 
 from cinema import CineMA, patchify, unpatchify
 from cinema.mae.mae import get_model
-import argparse
 from safetensors.torch import load_file
 
 
@@ -165,7 +165,7 @@ def run(
     Args:
         ckpt_path: Path to checkpoint file (e.g., ckpt_0.safetensors)
         config_path: Path to config file
-        data_path: Path to M&Ms SAX NIfTI file (e.g., patient_id_sax_t.nii.gz)
+        img_path: Path to M&Ms SAX NIfTI file (e.g., patient_id_sax_t.nii.gz)
         output_dir: Directory to save output visualizations
         patient_id: Patient ID to include in output filename
         frame_idx: Which time frame to reconstruct
