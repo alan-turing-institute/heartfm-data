@@ -21,7 +21,7 @@ uv sync
 source .venv/bin/activate
 
 # run scripts
-uv run python heartfm/vit_pretrain.py --data-root /path/to/mnm --n_epochs 50 --batch-size 256 --pretrain
+uv run python heartfm/vit_pretrain.py --config-name <vit-config-name> data.root= /path/to/mnm
 
 # run tests
 uv run pytest -v
