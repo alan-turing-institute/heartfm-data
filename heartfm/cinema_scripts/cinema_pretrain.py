@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import hydra
+import matplotlib.pyplot as plt
 import nibabel as nib
 import random
 import re
@@ -448,6 +449,8 @@ def evaluate_one_epoch(
                 writer.add_figure(
                     f"Reconstruction/test_epoch_{epoch}", fig, global_step=epoch
                 )
+                # Close the figure to free memory
+                plt.close(fig)
 
             if not torch.isnan(loss).any():
                 total_loss += loss.item()
