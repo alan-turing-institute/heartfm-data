@@ -24,7 +24,7 @@ from monai.transforms import (
 )
 from safetensors.torch import save_file
 from timm.optim import param_groups_weight_decay
-from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
+from torch.utils.data import DataLoader, RandomSampler
 from torch.utils.tensorboard import SummaryWriter
 
 from cinema import UKB_N_FRAMES
@@ -231,7 +231,7 @@ def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
     )
 
     dataset = MMDataset(data_dir, transform=transform, max_subjects=max_subjects)
-    sampler = SequentialSampler(dataset)
+    sampler = RandomSampler(dataset)
     dataloader = DataLoader(
         dataset=dataset,
         sampler=sampler,
