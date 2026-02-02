@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from csv import reader
-import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -14,15 +13,14 @@ import re
 import numpy as np
 import SimpleITK as sitk  # noqa: N813
 import torch
+import matplotlib.pyplot as plt
+
 from monai.data import Dataset
 from monai.transforms import (
     Compose,
     RandZoomd,
-    RandZoom,
     ScaleIntensityd,
-    ScaleIntensity,
     SpatialPadd,
-    SpatialPad,
 )
 from safetensors.torch import save_file
 from timm.optim import param_groups_weight_decay
@@ -38,11 +36,7 @@ from cinema.optim import (
     adjust_learning_rate,
 )
 
-from heartfm.cinema_scripts.utils.mae_recon import (
-    reconstruct_images,
-    plot_mae_reconstruction,
-    prepare_for_recon_and_plotting,
-)
+from heartfm.cinema_scripts.utils.mae_recon import prepare_for_recon_and_plotting
 
 if TYPE_CHECKING:
     from omegaconf import DictConfig
@@ -336,6 +330,8 @@ def pretrain_one_epoch(
             writer.add_figure(
                 f"Reconstruction/train_epoch_{epoch}", fig, global_step=epoch
             )
+            # Close the figure to free memory
+            plt.close(fig)
 
         metrics = {k: v.item() for k, v in metrics.items()}
 
@@ -448,6 +444,8 @@ def evaluate_one_epoch(
                 writer.add_figure(
                     f"Reconstruction/test_epoch_{epoch}", fig, global_step=epoch
                 )
+                # Close the figure to free memory
+                plt.close(fig)
 
             if not torch.isnan(loss).any():
                 total_loss += loss.item()
