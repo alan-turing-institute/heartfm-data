@@ -17,20 +17,20 @@ def test_reconstruct_images_basic():
     # Create mock batch data with simple dimensions
     batch_size = 1
     channels = 1
-    height, width, depth = 64, 64, 8
-    patch_h, patch_w, patch_d = 16, 16, 8
+    height, width, depth = 192, 192, 16
+    patch_h, patch_w, patch_d = 16, 16, 1
 
-    # Calculate grid size and number of patches (3D grid to match 3D patch)
+    # Calculate grid size and number of patches
     grid_h, grid_w, grid_d = height // patch_h, width // patch_w, depth // patch_d
-    num_patches = grid_h * grid_w * grid_d  # 4 x 4 x 1 = 16 patches
-    patch_dim = patch_h * patch_w * patch_d  # 16 * 16 * 8 = 2048
+    num_patches = grid_h * grid_w * grid_d  # 12 x 12 x 16 = 2304 patches
+    patch_dim = patch_h * patch_w * patch_d  # 16 * 16 * 1 = 256
 
     # Create input batch
     batch = {"sax": torch.rand(batch_size, channels, height, width, depth)}
 
-    # Create encoder mask (simulate 75% masking - 12 out of 16 patches masked)
+    # Create encoder mask (simulate 75% masking - 48 out of 64 patches masked)
     enc_mask = torch.zeros(batch_size, num_patches, dtype=torch.bool)
-    enc_mask[0, :12] = True  # Mask first 12 patches
+    enc_mask[0, :48] = True  # Mask first 48 patches
     enc_mask_dict = {"sax": enc_mask}
 
     # Create predictions only for masked patches
@@ -42,7 +42,7 @@ def test_reconstruct_images_basic():
     grid_size_dict = {"sax": (grid_h, grid_w, grid_d)}
 
     # Number of SAX slices to extract
-    sax_slices = 6
+    sax_slices = 11
 
     # Run reconstruction
     reconstructed_dict, masks_dict = reconstruct_images(
