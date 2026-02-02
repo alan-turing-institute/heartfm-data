@@ -4,13 +4,13 @@
 #SBATCH --qos turing
 #SBATCH --account vjgo8416-heartfm
 #SBATCH --time 24:0:0
-#SBATCH --nodes 1 
+#SBATCH --nodes 1
 #SBATCH --gpus-per-node 4
 #SBATCH --cpus-per-gpu 36
 #SBATCH --mem 64G
 #SBATCH --ntasks-per-node 1
-#SBATCH --job-name cinema_pretrain
-#SBATCH --output cinema_pretrain_%j.log
+#SBATCH --job-name cinema_benchmark
+#SBATCH --output cinema_benchmark_%j.log
 # #SBATCH --reservation vjgo8416-heartfm
 
 echo "--------------------------------------"
@@ -27,14 +27,12 @@ module load Python CUDA
 export PIP_CACHE_DIR=/bask/projects/v/vjgo8416-heartfm/.cache/pip
 export HF_HOME=/bask/projects/v/vjgo8416-heartfm/.cache/huggingface
 
-python -m venv venv_a100
-source venv_a100/bin/activate
-echo $(which python)
-
+python -m venv venv_cinema
+source venv_cinema/bin/activate
 python -m pip install -e .
 
-# Run CineMA pretraining
-python heartfm/cinema_scripts/cinema_pretrain.py
+# Run Cinema benchmark via the unified runner
+python -m heartfm.benchmark --config configs/benchmarks/cinema.yaml --only cinema_mm
 
 echo "--------------------------------------"
 echo "Job completed: ${SLURM_JOB_ID}"

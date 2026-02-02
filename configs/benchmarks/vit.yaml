@@ -1,0 +1,29 @@
+suite_name: vit_mm_benchmark
+output_dir: outputs/benchmarks/vit
+seed: 0
+experiments:
+  - name: vit_mae_mm
+    model:
+      name: vit_mae
+      params:
+        img_size: 192
+        patch_size: 16
+        embed_dim: 256
+        encoder_depth: 8
+        encoder_heads: 8
+        decoder_dim: 256
+        decoder_depth: 4
+        mask_ratio: 0.75
+    data:
+      name: mm
+      root: data/processed_heartfm
+      split_names: [train, val, test]
+      params:
+        batch_size: 32
+        num_workers: 4
+        patch_size: 192
+    optim:
+      lr: 1e-4
+    epochs: 50
+    device: cuda
+

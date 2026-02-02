@@ -21,7 +21,10 @@ dependencies = [
     "timm",
     "einops",
     "CineMA @ git+https://github.com/mathpluscode/CineMA@6d7413322073acceca71f3bf5e66ec119687874f",
-    "tensorboard"
+    "tensorboard",
+    "omegaconf",
+    "nibabel"
+
 ]
 
 [project.optional-dependencies]

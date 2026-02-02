@@ -37,8 +37,8 @@ python -m pip install -e .
 export MNM_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/train
 export MNM_TEST_DATA_DIR=/bask/projects/v/vjgo8416-heartfm/data/MnM_processed/test
 
-# Run ViT pretraining
-python heartfm/vit_pretrain.py --data-root /bask/projects/v/vjgo8416-heartfm/data/MnM_processed/ --epochs 2 --batch-size 2 --pretrain
+# Run ViT benchmark
+python -m heartfm.benchmark --config configs/benchmarks/vit.yaml --only vit_mae_mm
 
 echo "--------------------------------------"
 echo "Job completed: ${SLURM_JOB_ID}"

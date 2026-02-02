@@ -1,5 +1,6 @@
 import torch
-from heartfm.mae_model import PatchEmbed, MAE
+from heartfm.models.vit_mae.model import PatchEmbed, MAE
+from heartfm.models.vit_mae.visualize import decode_predictions
 
 
 def test_patch_embed():
@@ -51,13 +52,7 @@ def test_mae_forward():
         1, 1, img_size, img_size
     )  # Batch size 1, single channel, 128x128 image
     patches, mask = mae(x)
-    num_patches = patches.shape[1]
-    patch_dim = patches.shape[-1]
-    side = int(num_patches**0.5)
-    patch_size = img_size // side
-    out = patches.reshape(1, num_patches, patch_dim).transpose(1, 2)
-    out = out.reshape(1, 1, side, side, patch_size, patch_size)
-    out = out.permute(0, 1, 2, 4, 3, 5).reshape(1, 1, img_size, img_size)
+    out = decode_predictions(patches, patch_size, channels=1)
 
     # Check output shape and mask dimensions
     assert out.shape == x.shape

@@ -1,7 +1,8 @@
 import torch
 import numpy as np
 import nibabel as nib
-from heartfm.data import MMDataset
+from heartfm.datasets.mm_dataset import MMDataset
+from heartfm.datasets.registry import DataConfig, Dataloaders, build_dataloaders, get_dataset_spec
 
 
 def test_mm_dataset_loading(tmp_path):
@@ -43,3 +44,27 @@ def test_transform_is_applied(tmp_path):
     first = ds[0]
     assert called["ok"]
     assert torch.allclose(first, ds[0])
+
+
+def test_dataset_builder(tmp_path):
+    arr = np.random.rand(32, 32, 3).astype(np.float32)
+    nifti = nib.Nifti1Image(arr, affine=np.eye(4))
+    patient_dir = tmp_path / "patient"
+    patient_dir.mkdir()
+    nib.save(nifti, patient_dir / "patient_frame01.nii.gz")
+    cfg = DataConfig(name="mm", root=str(tmp_path), split_names=("", "", ""))
+    dls = build_dataloaders(cfg)
+    assert isinstance(dls, Dataloaders)
+    assert dls.train is not None
+    assert dls.val is not None
+    assert dls.test is not None
+    assert dls.spec is not None
+    assert dls.spec.metadata["patch_size"] == 192
+
+
+def test_get_dataset_spec_defaults():
+    cfg = DataConfig(name="mm", root="/tmp", split_names=("train", "val", "test"))
+    spec = get_dataset_spec("mm", cfg)
+    assert spec is not None
+    assert spec.name == "mm"
+    assert spec.modalities == ("sax",)
