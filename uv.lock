@@ -92,7 +92,7 @@ wheels = [
 [[package]]
 name = "cinema"
 version = "1.0.0"
-source = { git = "https://github.com/mathpluscode/CineMA?rev=6d7413322073acceca71f3bf5e66ec119687874f#6d7413322073acceca71f3bf5e66ec119687874f" }
+source = { git = "https://github.com/alan-turing-institute/CineMA#6d7413322073acceca71f3bf5e66ec119687874f" }
 
 [[package]]
 name = "click"
@@ -387,7 +387,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "black", marker = "extra == 'dev'" },
-    { name = "cinema", git = "https://github.com/mathpluscode/CineMA?rev=6d7413322073acceca71f3bf5e66ec119687874f" },
+    { name = "cinema", git = "https://github.com/alan-turing-institute/CineMA" },
     { name = "einops" },
     { name = "hydra-core" },
     { name = "matplotlib" },

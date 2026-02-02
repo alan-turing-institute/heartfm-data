@@ -13,8 +13,5 @@ train:
 logging:
   save_recon_every: 1 # Save reconstruction images every n epochs
 
-model:
-  size: custom
-
 data:
   root: './datasets/processed_camila/MnM/'
