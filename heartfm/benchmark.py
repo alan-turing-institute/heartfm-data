@@ -32,12 +32,19 @@ class BenchmarkSuite:
                 self.run_experiment(exp)
 
     def run_experiment(self, exp_cfg: dict[str, Any]) -> None:
+        print(f"\n[Benchmark] Starting experiment: {exp_cfg['name']}")
+        print(f"[Benchmark] Building model config...")
         model_cfg = ModelConfig(**exp_cfg["model"])
+        print(f"[Benchmark] Building data config...")
         data_cfg = DataConfig(**exp_cfg["data"])
+        print(f"[Benchmark] Building dataloaders (this may take a while)...")
         dl = build_dataloaders(data_cfg)
+        print(f"[Benchmark] Dataloaders ready.")
         device = torch.device(exp_cfg.get("device", "cuda" if torch.cuda.is_available() else "cpu"))
+        print(f"[Benchmark] Building model on device: {device}...")
         resources = exp_cfg.get("resources")
         model = build_model_backend(model_cfg, resources=resources)
+        print(f"[Benchmark] Model ready.")
         optim_cfg = exp_cfg.get("optim", {"lr": 1e-4})
         optimizer = torch.optim.AdamW(model.parameters(), lr=optim_cfg.get("lr", 1e-4))
         exp_dir = self.output_dir / exp_cfg["name"]
@@ -54,9 +61,12 @@ class BenchmarkSuite:
             writer=writer,
             artifact_dir=artifact_dir,
         )
-        metrics = runner.fit(dl.train, dl.val, epochs=exp_cfg.get("epochs", 1))
+        epochs = exp_cfg.get("epochs", 1)
+        print(f"[Benchmark] Starting training for {epochs} epochs...")
+        metrics = runner.fit(dl.train, dl.val, epochs=epochs)
         writer.close()
         self.persist_metrics(exp_cfg, metrics)
+        print(f"[Benchmark] Experiment {exp_cfg['name']} completed.")
 
     def persist_metrics(self, exp_cfg: dict[str, Any], metrics: Dict[str, float]) -> None:
         out_dir = self.output_dir / exp_cfg["name"]

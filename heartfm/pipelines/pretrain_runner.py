@@ -56,7 +56,11 @@ class PretrainRunner(BaseRunner):
     def run_epoch(self, loader, train: bool = True) -> Mapping[str, float]:
         total_loss = 0.0
         n = 0
-        for batch in loader:
+        num_batches = len(loader)
+        stage_name = "Train" if train else "Val"
+        for i, batch in enumerate(loader):
+            if (i + 1) % 5 == 0 or i == 0:
+                print(f"  [{stage_name}] Batch {i + 1}/{num_batches}, loss: {total_loss / max(1, n):.4f}")
             batch = _move_to_device(batch, self.device)
             if train:
                 self.optimizer.zero_grad()

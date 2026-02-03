@@ -16,6 +16,36 @@ from heartfm.datasets.registry import DataConfig, Dataloaders, register_dataset,
 _FRAME_PATTERN = re.compile(r"_frame\d+\.nii\.gz$")
 
 
+class LazyDataLoader:
+    """A wrapper that lazily builds a DataLoader on first access."""
+
+    def __init__(self, builder_fn):
+        self._builder_fn = builder_fn
+        self._loader = None
+
+    def _ensure_built(self):
+        if self._loader is None:
+            self._loader = self._builder_fn()
+
+    def __iter__(self):
+        self._ensure_built()
+        return iter(self._loader)
+
+    def __len__(self):
+        self._ensure_built()
+        return len(self._loader)
+
+    @property
+    def dataset(self):
+        self._ensure_built()
+        return self._loader.dataset
+
+    @property
+    def batch_size(self):
+        self._ensure_built()
+        return self._loader.batch_size
+
+
 class CinemaMMDataset(Dataset):
     def __init__(self, root: Path | str, transform=None, sample_slices: int | None = None):
         self.root = Path(root)
@@ -32,8 +62,11 @@ class CinemaMMDataset(Dataset):
     def _build_slice_index(self):
         patient_slices: dict[str, list[tuple[str, int]]] = {}
         reader = sitk.ImageFileReader()
-        for patient_dir in self.patient_dirs:
-            frame_files = [f for f in patient_dir.glob("*_frame*1*.nii.gz") if _FRAME_PATTERN.search(str(f))]
+        print(f"[CinemaMMDataset] Building slice index for {len(self.patient_dirs)} patient directories...")
+        for i, patient_dir in enumerate(self.patient_dirs):
+            if (i + 1) % 20 == 0 or i == 0:
+                print(f"[CinemaMMDataset] Processing patient {i + 1}/{len(self.patient_dirs)}...")
+            frame_files = [f for f in patient_dir.glob("*_frame*1.nii.gz") if _FRAME_PATTERN.search(str(f))]
             for frame_path in frame_files:
                 reader.SetFileName(str(frame_path))
                 reader.ReadImageInformation()
@@ -90,9 +123,9 @@ class CinemaDataParams:
 def _build_transform(params: CinemaDataParams, train: bool) -> Compose:
     prob = params.transform_prob if train else 0.0
     transforms = [
-        RandZoomd(keys=["sax"], prob=prob, mode="trilinear", padding_mode="constant", lazy=False),
+        RandZoomd(keys=["sax"], prob=prob, mode="trilinear", padding_mode="constant", lazy=True),
         ScaleIntensityd(keys=["sax"]),
-        SpatialPadd(keys=["sax"], spatial_size=params.patch_size, method="end", lazy=False),
+        SpatialPadd(keys=["sax"], spatial_size=params.patch_size, method="end", lazy=True),
     ]
     return Compose(transforms)
 
@@ -125,16 +158,31 @@ def build_cinema_mm_dataloaders(config: DataConfig) -> Dataloaders:
     params = CinemaDataParams(**(config.params or {}))
     root = Path(config.root)
     train_dir, val_dir, test_dir = config.split_names
+
+    # Build train dataset eagerly (needed immediately for training)
     train_dataset = _maybe_dataset(root / train_dir, _build_transform(params, True), params)
-    val_dataset = _maybe_dataset(root / val_dir, _build_transform(params, False), params)
-    test_dataset = _maybe_dataset(root / test_dir, _build_transform(params, False), params)
-    if val_dataset is None:
-        val_dataset = test_dataset
+    train_loader = _build_loader(train_dataset, params, True)
+
+    # Build val/test datasets lazily (only when first accessed)
+    def build_val_loader():
+        print("[CinemaMMDataset] Lazily building val dataset...")
+        val_ds = _maybe_dataset(root / val_dir, _build_transform(params, False), params)
+        if val_ds is None:
+            # Fall back to test if val doesn't exist
+            test_ds = _maybe_dataset(root / test_dir, _build_transform(params, False), params)
+            return _build_loader(test_ds, params, False)
+        return _build_loader(val_ds, params, False)
+
+    def build_test_loader():
+        print("[CinemaMMDataset] Lazily building test dataset...")
+        test_ds = _maybe_dataset(root / test_dir, _build_transform(params, False), params)
+        return _build_loader(test_ds, params, False)
+
     spec = build_cinema_spec(config)
     return Dataloaders(
-        train=_build_loader(train_dataset, params, True),
-        val=_build_loader(val_dataset, params, False),
-        test=_build_loader(test_dataset, params, False),
+        train=train_loader,
+        val=LazyDataLoader(build_val_loader),
+        test=LazyDataLoader(build_test_loader),
         spec=spec,
     )
 

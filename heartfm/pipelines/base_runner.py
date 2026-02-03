@@ -59,6 +59,7 @@ class BaseRunner:
         epochs: int = 1,
     ):
         for epoch in range(epochs):
+            print(f"[Epoch {epoch + 1}/{epochs}] Starting training...")
             train_metrics = self.run_epoch(train_loader, train=True)
             if self.logger:
                 self.logger.log_metrics(
