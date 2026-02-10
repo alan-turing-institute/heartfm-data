@@ -3,12 +3,15 @@ defaults:
   - _self_
 
 debug: True
-debug_n_subjects: 4
+debug_n_subjects: 2
 
 train:
-  n_epochs: 5
+  n_epochs: 3
   batch_size: 2
   n_workers: 1
 
 logging:
-  save_recon_every: 1 # Not implemented yet
+  save_recon_every: 1 # Save reconstruction images every n epochs
+
+data:
+  root: './datasets/processed_camila/MnM/'

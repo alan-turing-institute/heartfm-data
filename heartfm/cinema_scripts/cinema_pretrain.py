@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from csv import reader
-import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -14,19 +13,18 @@ import re
 import numpy as np
 import SimpleITK as sitk  # noqa: N813
 import torch
+import matplotlib.pyplot as plt
+
 from monai.data import Dataset
 from monai.transforms import (
     Compose,
     RandZoomd,
-    RandZoom,
     ScaleIntensityd,
-    ScaleIntensity,
     SpatialPadd,
-    SpatialPad,
 )
 from safetensors.torch import save_file
 from timm.optim import param_groups_weight_decay
-from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
+from torch.utils.data import DataLoader, RandomSampler
 from torch.utils.tensorboard import SummaryWriter
 
 from cinema import UKB_N_FRAMES
@@ -37,6 +35,8 @@ from cinema.optim import (
     GradScaler,
     adjust_learning_rate,
 )
+
+from heartfm.cinema_scripts.utils.mae_recon import prepare_for_recon_and_plotting
 
 if TYPE_CHECKING:
     from omegaconf import DictConfig
@@ -231,7 +231,7 @@ def get_dataloader(config: DictConfig, split: str = "train") -> DataLoader:
     )
 
     dataset = MMDataset(data_dir, transform=transform, max_subjects=max_subjects)
-    sampler = SequentialSampler(dataset)
+    sampler = RandomSampler(dataset)
     dataloader = DataLoader(
         dataset=dataset,
         sampler=sampler,
@@ -253,6 +253,7 @@ def pretrain_one_epoch(
     config: DictConfig,
     epoch: int,
     writer: SummaryWriter,
+    save_recon_every: int = 5,
 ) -> None:
     """Train one epoch.
 
@@ -266,6 +267,7 @@ def pretrain_one_epoch(
         config: config.
         epoch: current epoch.
         writer: TensorBoard SummaryWriter.
+        save_recon_every: int = 5, save reconstruction every n epochs.
     """
     enc_mask_ratio = config.train.enc_mask_ratio
     clip_grad = config.train.clip_grad if config.train.clip_grad > 0 else None
@@ -295,9 +297,42 @@ def pretrain_one_epoch(
             min_lr=config.train.min_lr,
         )
         with torch.autocast("cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()):
-            loss, _, _, metrics = model(
+            loss, pred_dict, enc_mask_dict, metrics = model(
                 {k: v.to(device) for k, v in batch.items()}, enc_mask_ratio
             )
+
+        if (epoch + 1) % save_recon_every == 0 and i == 0:
+
+            sax_slices = batch["sax"].shape[-1]
+
+            # Create new dicts for reconstruction (first sample only)
+            batch_recon = {k: v[0:1].detach() for k, v in batch.items()}
+            pred_recon = {k: v[0:1].detach() for k, v in pred_dict.items()}
+            mask_recon = {k: v[0:1].detach() for k, v in enc_mask_dict.items()}
+
+            fig_suptitle = f"Epoch {epoch} Reconstruction"
+
+            filepath = (
+                Path(writer.log_dir).parent / "recon" / f"recon_train_epoch_{epoch}.png"
+            )
+
+            fig = prepare_for_recon_and_plotting(
+                model=model,
+                batch=batch_recon,
+                pred_dict=pred_recon,
+                enc_mask_dict=mask_recon,
+                sax_slices=sax_slices,
+                filepath=filepath,
+                fig_suptitle=fig_suptitle,
+            )
+
+            # Send figure to TensorBoard
+            writer.add_figure(
+                f"Reconstruction/train_epoch_{epoch}", fig, global_step=epoch
+            )
+            # Close the figure to free memory
+            plt.close(fig)
+
         metrics = {k: v.item() for k, v in metrics.items()}
 
         if torch.isnan(loss).any():
@@ -346,6 +381,9 @@ def evaluate_one_epoch(
     device: torch.device,
     amp_dtype: torch.dtype,
     enc_mask_ratio: float,
+    epoch: int,
+    writer: SummaryWriter,
+    save_recon_every: int = 5,
 ) -> dict:
     """Evaluate model on test/validation set.
 
@@ -355,6 +393,9 @@ def evaluate_one_epoch(
         device: device.
         amp_dtype: dtype for automatic mixed precision.
         enc_mask_ratio: encoder mask ratio.
+        epoch: current epoch.
+        writer: TensorBoard SummaryWriter.
+        save_recon_every: int = 5, save reconstruction every n epochs.
 
     Returns:
         Dictionary of averaged metrics.
@@ -369,9 +410,42 @@ def evaluate_one_epoch(
             with torch.autocast(
                 "cuda", dtype=amp_dtype, enabled=torch.cuda.is_available()
             ):
-                loss, _, _, metrics = model(
+                loss, pred_dict, enc_mask_dict, metrics = model(
                     {k: v.to(device) for k, v in batch.items()}, enc_mask_ratio
                 )
+
+            if (epoch + 1) % save_recon_every == 0 and i == 0:
+                sax_slices = batch["sax"].shape[-1]
+
+                # Create new dicts for reconstruction (first sample only)
+                batch_recon = {k: v[0:1].detach() for k, v in batch.items()}
+                pred_recon = {k: v[0:1].detach() for k, v in pred_dict.items()}
+                mask_recon = {k: v[0:1].detach() for k, v in enc_mask_dict.items()}
+
+                fig_suptitle = f"Epoch {epoch} Test Reconstruction"
+
+                filepath = (
+                    Path(writer.log_dir).parent
+                    / "recon"
+                    / f"recon_test_epoch_{epoch}.png"
+                )
+
+                fig = prepare_for_recon_and_plotting(
+                    model=model,
+                    batch=batch_recon,
+                    pred_dict=pred_recon,
+                    enc_mask_dict=mask_recon,
+                    sax_slices=sax_slices,
+                    filepath=filepath,
+                    fig_suptitle=fig_suptitle,
+                )
+
+                # Send figure to TensorBoard
+                writer.add_figure(
+                    f"Reconstruction/test_epoch_{epoch}", fig, global_step=epoch
+                )
+                # Close the figure to free memory
+                plt.close(fig)
 
             if not torch.isnan(loss).any():
                 total_loss += loss.item()
@@ -399,6 +473,8 @@ def run(config: DictConfig) -> None:
     """Launch pre-training."""
     amp_dtype, device = get_amp_dtype_and_device()
     torch.manual_seed(config.seed)
+
+    save_recon_every = config.logging.get("save_recon_every", 5)
 
     # Get Hydra's output directory
     output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)
@@ -470,16 +546,20 @@ def run(config: DictConfig) -> None:
             config=config,
             epoch=epoch,
             writer=writer,
+            save_recon_every=save_recon_every,
         )
 
         # Evaluation on test set
-        logger.info(f"Evaluating on test set after epoch {epoch}")
+        logger.info(f"Evaluating on test set after epoch {epoch+1}")
         test_metrics = evaluate_one_epoch(
             model=model,
             dataloader=test_dataloader,
             device=device,
             amp_dtype=amp_dtype,
             enc_mask_ratio=config.train.enc_mask_ratio,
+            epoch=epoch,
+            writer=writer,
+            save_recon_every=save_recon_every,
         )
 
         # Log test metrics to TensorBoard

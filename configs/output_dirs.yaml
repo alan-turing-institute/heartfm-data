@@ -5,7 +5,7 @@ defaults:
 
 hydra:
   run:
-    dir: outputs/${model_name}/${task}/${now:%Y-%m-%d_%H-%M-%S}
+    dir: outputs/${model_name}/${task}/${now:%Y-%m-%d}/${now:%H-%M-%S}
   # sweep:
   #   dir: outputs/${model_name}/${task}/multirun/${now:%Y-%m-%d_%H-%M-%S}
   #   subdir: ${hydra.job.num}
