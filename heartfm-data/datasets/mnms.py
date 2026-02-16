@@ -47,7 +47,7 @@ def ejection_fraction(edv: float, esv: float) -> float:
 
 
 def _load_metadata(csv_path: Path) -> pd.DataFrame:
-    meta_df = pd.read_csv(csv_path).iloc[:, 1:]
+    meta_df = pd.read_csv(csv_path, dtype={"External code": str}).iloc[:, 1:]
     meta_df = meta_df.rename(
         columns={
             "External code": "pid",
@@ -130,11 +130,40 @@ def _preprocess_pid(
     ed_label_path = out_dir / f"{pid}_sax_ed_gt.nii.gz"
     es_image_path = out_dir / f"{pid}_sax_es.nii.gz"
     es_label_path = out_dir / f"{pid}_sax_es_gt.nii.gz"
+    all_image_path = out_dir / f"{pid}_sax_all.nii.gz"
+    all_label_path = out_dir / f"{pid}_sax_all_gt.nii.gz"
 
     sitk.WriteImage(image=cast_to_uint8(ed_image), fileName=ed_image_path, useCompression=True)
     sitk.WriteImage(image=ed_label, fileName=ed_label_path, useCompression=True)
     sitk.WriteImage(image=cast_to_uint8(es_image), fileName=es_image_path, useCompression=True)
     sitk.WriteImage(image=es_label, fileName=es_label_path, useCompression=True)
+
+    processed_frames = []
+    processed_labels = []
+    for t in range(image.GetSize()[-1]):
+        frame_image = image[:, :, :, t]
+        frame_label = label[:, :, :, t]
+
+        frame_label = sitk.ChangeLabel(frame_label, MNMS_LABEL_MAP)
+
+        frame_image = resample_spacing_3d(frame_image, is_label=False, target_spacing=spacing)
+        frame_label = resample_spacing_3d(frame_label, is_label=True, target_spacing=spacing)
+
+        frame_image = sitk.Crop(frame_image, crop_lower, crop_upper)
+        frame_label = sitk.Crop(frame_label, crop_lower, crop_upper)
+
+        frame_image = clip_and_normalise_intensity_3d(frame_image, intensity_range=None)
+
+        processed_frames.append(cast_to_uint8(frame_image))
+        processed_labels.append(frame_label)
+
+    image_4d = sitk.JoinSeries(processed_frames)
+    label_4d = sitk.JoinSeries(processed_labels)
+    image_4d.SetSpacing((*spacing, 1.0))
+    label_4d.SetSpacing((*spacing, 1.0))
+
+    sitk.WriteImage(image=image_4d, fileName=all_image_path, useCompression=True)
+    sitk.WriteImage(image=label_4d, fileName=all_label_path, useCompression=True)
 
     return data
 
@@ -168,13 +197,9 @@ def preprocess_mnms(
     input_root: Path,
     output_root: Path,
     csv_path: Optional[Path] = None,
-    reorient: bool = True,
     spacing: Optional[Tuple[float, float, float]] = None,
     overwrite: bool = False,
 ) -> None:
-    if reorient:
-        logger.warning("Reorientation is ignored for MnM preprocessing with SimpleITK.")
-
     input_root = input_root.expanduser().resolve()
     output_root = output_root.expanduser().resolve()
     output_dataset_root = output_root / "mnms" / "processed"
@@ -238,6 +263,8 @@ def preprocess_mnms(
                     "label_ed": str(out_dir / case.pid / f"{case.pid}_sax_ed_gt.nii.gz"),
                     "image_es": str(out_dir / case.pid / f"{case.pid}_sax_es.nii.gz"),
                     "label_es": str(out_dir / case.pid / f"{case.pid}_sax_es_gt.nii.gz"),
+                    "image_all": str(out_dir / case.pid / f"{case.pid}_sax_all.nii.gz"),
+                    "label_all": str(out_dir / case.pid / f"{case.pid}_sax_all_gt.nii.gz"),
                 }
                 manifest_file.write(json.dumps(record) + "\n")
 

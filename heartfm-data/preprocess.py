@@ -42,12 +42,6 @@ def _add_mnms_args(parser: argparse.ArgumentParser) -> None:
         help="Resample to target spacing",
     )
     parser.add_argument(
-        "--no-reorient",
-        action="store_true",
-        default=None,
-        help="Keep original orientation (default is reorient to RAS)",
-    )
-    parser.add_argument(
         "--overwrite",
         action="store_true",
         default=None,
@@ -96,13 +90,6 @@ def main() -> None:
         csv_path = args.csv if args.csv is not None else config.get("csv_path")
         spacing = args.spacing if args.spacing is not None else config.get("spacing")
 
-        if args.no_reorient is None:
-            no_reorient = config.get("no_reorient")
-            if no_reorient is None and "reorient" in config:
-                no_reorient = not bool(config.get("reorient"))
-        else:
-            no_reorient = args.no_reorient
-
         if args.overwrite is None:
             overwrite = bool(config.get("overwrite", False))
         else:
@@ -115,7 +102,6 @@ def main() -> None:
             input_root=Path(input_root),
             output_root=Path(output_root),
             csv_path=Path(csv_path) if csv_path else None,
-            reorient=not bool(no_reorient),
             spacing=tuple(spacing) if spacing else None,
             overwrite=overwrite,
         )

@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-import heartfm_data.cli as cli
+import heartfm_data.preprocess as cli
 
 
 def test_mnms_config_overrides(tmp_path, monkeypatch):
@@ -14,7 +14,6 @@ def test_mnms_config_overrides(tmp_path, monkeypatch):
                 f"output_root: {tmp_path}/output",
                 "csv_path: null",
                 "spacing: [1.0, 1.0, 10.0]",
-                "no_reorient: false",
                 "overwrite: false",
             ]
         )
@@ -30,8 +29,8 @@ def test_mnms_config_overrides(tmp_path, monkeypatch):
         sys,
         "argv",
         [
-            "heartfm-data",
             "preprocess",
+            "--dataset",
             "mnms",
             "--config",
             str(config_path),
@@ -45,5 +44,4 @@ def test_mnms_config_overrides(tmp_path, monkeypatch):
     assert called["input_root"] == Path(f"{tmp_path}/input")
     assert called["output_root"] == Path(f"{tmp_path}/override_out")
     assert called["spacing"] == (1.0, 1.0, 10.0)
-    assert called["reorient"] is True
     assert called["overwrite"] is False

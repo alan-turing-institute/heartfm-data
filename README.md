@@ -22,6 +22,7 @@ heartfm-data preprocess mnms \
 
 Output lands in `<output>/mnms/processed/<split>/<pid>/` with metadata CSVs per split.
 `manifest.jsonl` is written at `<output>/mnms/processed/`.
+Per case, ED/ES frames are saved separately and a 4D (all frames) volume is saved as `{pid}_sax_all.nii.gz` (and label `{pid}_sax_all_gt.nii.gz`).
 
 Config file:
 
@@ -33,7 +34,6 @@ CLI flags override values from the config file. Configs can be YAML or JSON.
 
 Optional:
 - `--spacing 1.0 1.0 10` to override target spacing
-- `--no-reorient` is accepted but ignored for MnM (SimpleITK pipeline)
 
 Expected MnM input layout:
 - `<input>/Training/Labeled/<pid>/<pid>_sa.nii.gz`
@@ -43,3 +43,11 @@ Expected MnM input layout:
 - `<input>/Testing/<pid>/<pid>_sa.nii.gz`
 - `<input>/Testing/<pid>/<pid>_sa_gt.nii.gz`
 - `<input>/211230_M&Ms_Dataset_information_diagnosis_opendataset.csv`
+
+## Testing
+
+Run tests:
+
+```bash
+pytest tests/ -v
+```

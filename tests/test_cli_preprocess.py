@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk  # noqa: N813
 
-import heartfm_data.cli as cli
+import heartfm_data.preprocess as cli
 
 
 def _write_case(split_dir: Path, pid: str) -> None:
@@ -12,23 +12,38 @@ def _write_case(split_dir: Path, pid: str) -> None:
     case_dir = split_dir / pid
     case_dir.mkdir(parents=True, exist_ok=True)
 
-    image_arr = np.zeros((2, 4, 4, 4), dtype=np.float32)
-    label_arr = np.zeros((2, 4, 4, 4), dtype=np.uint8)
+    # Create separate 3D images for ED and ES frames, then combine them
+    # SimpleITK GetImageFromArray expects (Z, Y, X) for 3D
+    ed_arr = np.zeros((10, 200, 200), dtype=np.float32)  # (Z, Y, X)
+    es_arr = np.zeros((10, 200, 200), dtype=np.float32)
+    ed_label_arr = np.zeros((10, 200, 200), dtype=np.uint8)
+    es_label_arr = np.zeros((10, 200, 200), dtype=np.uint8)
 
-    # Mark LV label (1 -> mapped to LV_LABEL=3) in both frames.
-    label_arr[0, 2, 2, 2] = 1
-    label_arr[1, 1, 1, 1] = 1
+    # Mark LV label in the middle of the volume
+    ed_label_arr[4:6, 90:110, 90:110] = 1
+    es_label_arr[4:6, 90:110, 90:110] = 1
 
-    image = sitk.GetImageFromArray(image_arr)
-    label = sitk.GetImageFromArray(label_arr)
-    image.SetSpacing((2.0, 2.0, 5.0, 1.0))
-    label.SetSpacing((2.0, 2.0, 5.0, 1.0))
+    # Create 3D SimpleITK images
+    ed_image = sitk.GetImageFromArray(ed_arr)
+    es_image = sitk.GetImageFromArray(es_arr)
+    ed_label = sitk.GetImageFromArray(ed_label_arr)
+    es_label = sitk.GetImageFromArray(es_label_arr)
 
+    # Compose into 4D images by joining time frames
+    image = sitk.JoinSeries([ed_image, es_image])
+    label = sitk.JoinSeries([ed_label, es_label])
+
+    # Set spacing: (spacing_x, spacing_y, spacing_z, spacing_t)
+    image.SetSpacing((1.0, 1.0, 1.0, 1.0))
+    label.SetSpacing((1.0, 1.0, 1.0, 1.0))
+
+    # Write to disk
     sitk.WriteImage(image, str(case_dir / f"{pid}_sa.nii.gz"))
     sitk.WriteImage(label, str(case_dir / f"{pid}_sa_gt.nii.gz"))
 
 
 def _write_metadata_csv(path: Path, pid: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         "\n".join(
             [
@@ -56,8 +71,8 @@ def test_mnms_preprocess_cli_end_to_end(tmp_path, monkeypatch):
         sys,
         "argv",
         [
-            "heartfm-data",
             "preprocess",
+            "--dataset",
             "mnms",
             "--input",
             str(input_root),
@@ -80,4 +95,4 @@ def test_mnms_preprocess_cli_end_to_end(tmp_path, monkeypatch):
     manifest_path = processed_root / "manifest.jsonl"
     lines = [line for line in manifest_path.read_text().splitlines() if line.strip()]
     assert len(lines) == 3
-*** End Patch"}}
+
