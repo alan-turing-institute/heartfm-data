@@ -219,57 +219,41 @@ def preprocess_mnms(
         "test": input_root / "Testing",
     }
 
-    manifest_path = output_dataset_root / "manifest.jsonl"
-    with manifest_path.open("w") as manifest_file:
-        for split, split_dir in split_map.items():
-            if not split_dir.exists():
-                logger.warning("Split directory not found: %s", split_dir)
+    for split, split_dir in split_map.items():
+        if not split_dir.exists():
+            logger.warning("Split directory not found: %s", split_dir)
+            continue
+
+        cases = _collect_cases(meta_df, split_dir, split)
+        if not cases:
+            continue
+
+        data_lst = []
+        for case in tqdm(cases, desc=f"mnms-{split}"):
+            out_dir = output_dataset_root / split
+            out_dir.mkdir(parents=True, exist_ok=True)
+
+            out_pid_dir = out_dir / case.pid
+            if out_pid_dir.exists() and not overwrite:
                 continue
 
-            cases = _collect_cases(meta_df, split_dir, split)
-            if not cases:
+            try:
+                data = _preprocess_pid(
+                    image_path=case.image_path,
+                    label_path=case.label_path,
+                    ed_index=case.ed_index,
+                    es_index=case.es_index,
+                    out_dir=out_dir,
+                    spacing=target_spacing,
+                )
+            except RuntimeError:
+                logger.exception("Failed to preprocess %s.", case.pid)
                 continue
 
-            data_lst = []
-            for case in tqdm(cases, desc=f"mnms-{split}"):
-                out_dir = output_dataset_root / split
-                out_dir.mkdir(parents=True, exist_ok=True)
+            data_lst.append(data)
 
-                out_pid_dir = out_dir / case.pid
-                if out_pid_dir.exists() and not overwrite:
-                    continue
-
-                try:
-                    data = _preprocess_pid(
-                        image_path=case.image_path,
-                        label_path=case.label_path,
-                        ed_index=case.ed_index,
-                        es_index=case.es_index,
-                        out_dir=out_dir,
-                        spacing=target_spacing,
-                    )
-                except RuntimeError:
-                    logger.exception("Failed to preprocess %s.", case.pid)
-                    continue
-
-                data_lst.append(data)
-
-                record = {
-                    "pid": case.pid,
-                    "split": split,
-                    "ed_index": case.ed_index,
-                    "es_index": case.es_index,
-                    "image_ed": str(out_dir / case.pid / f"{case.pid}_sax_ed.nii.gz"),
-                    "label_ed": str(out_dir / case.pid / f"{case.pid}_sax_ed_gt.nii.gz"),
-                    "image_es": str(out_dir / case.pid / f"{case.pid}_sax_es.nii.gz"),
-                    "label_es": str(out_dir / case.pid / f"{case.pid}_sax_es_gt.nii.gz"),
-                    "image_all": str(out_dir / case.pid / f"{case.pid}_sax_all.nii.gz"),
-                    "label_all": str(out_dir / case.pid / f"{case.pid}_sax_all_gt.nii.gz"),
-                }
-                manifest_file.write(json.dumps(record) + "\n")
-
-            data_df = pd.DataFrame(data_lst)
-            meta_split = meta_df.merge(data_df, on="pid")
-            meta_split = meta_split.sort_values("pid")
-            meta_df_path = output_dataset_root / f"{split}_metadata.csv"
-            meta_split.to_csv(meta_df_path, index=False)
+        data_df = pd.DataFrame(data_lst)
+        meta_split = meta_df.merge(data_df, on="pid")
+        meta_split = meta_split.sort_values("pid")
+        meta_df_path = output_dataset_root / f"{split}_metadata.csv"
+        meta_split.to_csv(meta_df_path, index=False)

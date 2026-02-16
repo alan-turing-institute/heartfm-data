@@ -21,7 +21,6 @@ heartfm-data preprocess mnms \
 ```
 
 Output lands in `<output>/mnms/processed/<split>/<pid>/` with metadata CSVs per split.
-`manifest.jsonl` is written at `<output>/mnms/processed/`.
 Per case, ED/ES frames are saved separately and a 4D (all frames) volume is saved as `{pid}_sax_all.nii.gz` (and label `{pid}_sax_all_gt.nii.gz`).
 
 Config file:
