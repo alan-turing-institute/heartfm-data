@@ -1,0 +1,7 @@
+dataset: mnms
+input_root: /Users/crangelsmith/Projects/heartfm-data/OpenDataset
+output_root: /Users/crangelsmith/Projects/HeartFM/processed
+csv_path: null
+spacing: [1.0, 1.0, 10.0]
+no_reorient: false
+overwrite: false
