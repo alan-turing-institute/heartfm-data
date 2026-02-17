@@ -1,6 +1,11 @@
 # HeartFM
 
-Data processing utilities for cardiac MRI datasets.
+Data processing utilities for cardiac MRI datasets. These scripts are used to preproccess raw datasets as they are 
+downloaded from their respective websites (without any modifications). Outputs are saved in a standarised format for 
+use in downstream ML pipelines.
+
+The format is the following (`<pid>` refers to patient id) :
+- `<output>/<dataset>/<split>/<pid>/` contains processed ED/ES frames (if available) and a 4D (all frames) volume.
 
 ## Installation
 
@@ -12,12 +17,21 @@ source .venv/bin/activate
 uv pip install -e .
 ```
 
-## MnM preprocessing
+Run tests:
 
 ```bash
-heartfm-data preprocess mnms \
-  --input /Users/crangelsmith/Projects/heartfm-data/OpenDataset \
-  --output /Users/crangelsmith/Projects/HeartFM/processed
+pytest tests/ -v
+```
+
+
+## MnM preprocessing
+
+Download: The M&Ms Challenge (2020/2021) dataset is available at [https://www.ub.edu/mnms/](https://www.ub.edu/mnms/).
+
+```bash
+heartfm-data preprocess --dataset mnms \
+  --input ${MNMS_INPUT_ROOT}/OpenDataset \
+  --output ${MNMS_OUTPUT_ROOT}/processed
 ```
 
 Output lands in `<output>/mnms/processed/<split>/<pid>/` with metadata CSVs per split.
@@ -35,18 +49,12 @@ Optional:
 - `--spacing 1.0 1.0 10` to override target spacing
 
 Expected MnM input layout:
+- `<input>/Training/` contains `Labeled/` and `Unlabeled/` cases; preprocessing uses only `Labeled/`.
 - `<input>/Training/Labeled/<pid>/<pid>_sa.nii.gz`
 - `<input>/Training/Labeled/<pid>/<pid>_sa_gt.nii.gz`
 - `<input>/Validation/<pid>/<pid>_sa.nii.gz`
 - `<input>/Validation/<pid>/<pid>_sa_gt.nii.gz`
 - `<input>/Testing/<pid>/<pid>_sa.nii.gz`
 - `<input>/Testing/<pid>/<pid>_sa_gt.nii.gz`
-- `<input>/211230_M&Ms_Dataset_information_diagnosis_opendataset.csv`
+- `<input>/211230_M&Ms_Dataset_information_diagnosis_opendataset.csv` (required; provides ED/ES indices and metadata)
 
-## Testing
-
-Run tests:
-
-```bash
-pytest tests/ -v
-```
