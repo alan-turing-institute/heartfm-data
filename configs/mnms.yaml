@@ -1,5 +1,5 @@
 dataset: mnms
-input_root: /Users/crangelsmith/Projects/heartfm-data/OpenDataset
-output_root: /Users/crangelsmith/Projects/HeartFM/processed
+input_root: ${MNMS_INPUT_ROOT}   # Set to your local MNMS input dataset path
+output_root: ${MNMS_OUTPUT_ROOT}  # Set to your desired MNMS output directory
 spacing: [1.0, 1.0, 10.0]
 overwrite: false
