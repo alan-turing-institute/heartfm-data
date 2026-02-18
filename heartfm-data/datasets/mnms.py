@@ -237,6 +237,63 @@ def _preprocess_pid(
     return data
 
 
+def _extract_metrics_from_files(
+    pid: str, out_pid_dir: Path, spacing: Tuple[float, float, float]
+) -> Dict[str, str | int | float] | None:
+    """Extract cardiac metrics from already-processed output files.
+
+    Reads the ED label file to compute EDV, ESV, and EF for cases that have
+    already been processed. This is useful for skipped cases when rerunning
+    preprocessing with overwrite=False.
+
+    Args:
+        pid: Patient ID
+        out_pid_dir: Output directory containing processed files
+        spacing: Voxel spacing used during preprocessing
+
+    Returns:
+        Dictionary with computed metrics (edv, esv, ef, n_slices),
+        or None if required files don't exist
+
+    Raises:
+        RuntimeError: If reading files fails
+    """
+    ed_label_path = out_pid_dir / f"{pid}_sax_ed_gt.nii.gz"
+    es_label_path = out_pid_dir / f"{pid}_sax_es_gt.nii.gz"
+
+    if not ed_label_path.exists() or not es_label_path.exists():
+        logger.warning("Cannot extract metrics for %s: label files missing", pid)
+        return None
+
+    try:
+        ed_label = sitk.ReadImage(str(ed_label_path))
+        es_label = sitk.ReadImage(str(es_label_path))
+
+        ed_label_arr = sitk.GetArrayFromImage(ed_label)
+        es_label_arr = sitk.GetArrayFromImage(es_label)
+
+        n_slices = ed_label.GetSize()[-1]
+
+        edv = ed_label_arr.sum() * np.prod(spacing) / 1000.0
+        esv = es_label_arr.sum() * np.prod(spacing) / 1000.0
+        ef = ejection_fraction(edv=float(edv), esv=float(esv))
+
+        data: Dict[str, str | int | float] = {
+            "pid": pid,
+            "edv": edv,
+            "esv": esv,
+            "ef": ef,
+            "n_slices": n_slices,
+        }
+
+        logger.debug("Extracted metrics for %s (skipped): EDV=%.1f, ESV=%.1f, EF=%.1f%%", pid, edv, esv, ef)
+
+        return data
+    except Exception as e:
+        logger.error("Failed to extract metrics for %s: %s", pid, str(e))
+        return None
+
+
 def _collect_cases(meta_df: pd.DataFrame, split_dir: Path, split: str) -> List[MnmsCase]:
     """Collect and validate all patient cases in a dataset split directory.
 
@@ -333,6 +390,9 @@ def preprocess_mnms(
         if not cases:
             continue
 
+        target_spacing = spacing if spacing is not None else MNMS_SPACING
+        target_slice_size = slice_size if slice_size is not None else MNMS_SAX_SLICE_SIZE
+
         data_lst = []
         for case in tqdm(cases, desc=f"mnms-{split}"):
             out_dir = output_dataset_root / split
@@ -340,6 +400,10 @@ def preprocess_mnms(
 
             out_pid_dir = out_dir / case.pid
             if out_pid_dir.exists() and not overwrite:
+                # Extract metrics from already-processed files
+                data = _extract_metrics_from_files(case.pid, out_pid_dir, target_spacing)
+                if data is not None:
+                    data_lst.append(data)
                 continue
 
             try:
@@ -349,8 +413,8 @@ def preprocess_mnms(
                     ed_index=case.ed_index,
                     es_index=case.es_index,
                     out_dir=out_dir,
-                    spacing=spacing,
-                    slice_size=slice_size,
+                    spacing=target_spacing,
+                    slice_size=target_slice_size,
                 )
             except Exception:
                 logger.exception("Failed to preprocess %s.", case.pid)
