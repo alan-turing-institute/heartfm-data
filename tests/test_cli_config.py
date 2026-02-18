@@ -36,6 +36,8 @@ def test_mnms_config_overrides(tmp_path, monkeypatch):
             str(config_path),
             "--output",
             str(tmp_path / "override_out"),
+            "--input",
+            str(tmp_path / "input"),
         ],
     )
 

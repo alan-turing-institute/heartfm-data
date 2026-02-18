@@ -65,7 +65,7 @@ def test_mnms_preprocess_cli_end_to_end(tmp_path, monkeypatch):
     _write_case(input_root / "Validation", "001")
     _write_case(input_root / "Testing", "001")
 
-    output_root = tmp_path / "processed"
+    output_root = tmp_path
 
     monkeypatch.setattr(
         sys,
@@ -78,12 +78,14 @@ def test_mnms_preprocess_cli_end_to_end(tmp_path, monkeypatch):
             str(input_root),
             "--output",
             str(output_root),
+            "--config",
+            str(Path(__file__).parent.parent / "configs/mnms.yaml"),
         ],
     )
 
     cli.main()
 
-    processed_root = output_root / "mnms" / "processed"
+    processed_root = output_root / "mnms"
     assert (processed_root / "train" / "001" / "001_sax_ed.nii.gz").exists()
     assert (processed_root / "train" / "001" / "001_sax_ed_gt.nii.gz").exists()
     assert (processed_root / "train" / "001" / "001_sax_es.nii.gz").exists()
