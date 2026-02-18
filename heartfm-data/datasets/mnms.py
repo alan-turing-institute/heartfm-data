@@ -22,13 +22,13 @@ from heartfm_data.sitk_utils import (
 
 logger = logging.getLogger(__name__)
 
-LV_LABEL = 3
-MYO_LABEL = 2
-RV_LABEL = 1
+LV_LABEL: int = 3
+MYO_LABEL: int = 2
+RV_LABEL: int = 1
 
-MNMS_SPACING = (1.0, 1.0, 10.0)
-MNMS_SAX_SLICE_SIZE = (192, 192)
-MNMS_LABEL_MAP = {1: LV_LABEL, 2: MYO_LABEL, 3: RV_LABEL}
+MNMS_SPACING: Tuple[float, float, float] = (1.0, 1.0, 10.0)
+MNMS_SAX_SLICE_SIZE: Tuple[int, int] = (192, 192)
+MNMS_LABEL_MAP: Dict[int, int] = {1: LV_LABEL, 2: MYO_LABEL, 3: RV_LABEL}
 
 
 @dataclass
@@ -42,10 +42,37 @@ class MnmsCase:
 
 
 def ejection_fraction(edv: float, esv: float) -> float:
+    """Calculate ejection fraction as a percentage.
+
+    Args:
+        edv: End-diastolic volume in mL
+        esv: End-systolic volume in mL
+
+    Returns:
+        Ejection fraction as a percentage (0-100), or NaN if EDV is invalid
+    """
+    if edv <= 0:
+        logger.warning("EDV is zero or negative (%f), returning NaN for EF", edv)
+        return float("nan")
     return (edv - esv) / edv * 100.0
 
 
 def _load_metadata(csv_path: Path) -> pd.DataFrame:
+    """Load and standardize M&Ms dataset metadata from CSV.
+
+    Reads the metadata CSV, renames columns to standardized names,
+    and converts indices and age to integers.
+
+    Args:
+        csv_path: Path to the metadata CSV file
+
+    Returns:
+        DataFrame with standardized column names and data types
+
+    Raises:
+        FileNotFoundError: If CSV file doesn't exist
+        KeyError: If required columns are missing
+    """
     meta_df = pd.read_csv(csv_path, dtype={"External code": str}).iloc[:, 1:]
     meta_df = meta_df.rename(
         columns={
@@ -74,8 +101,42 @@ def _preprocess_pid(
     ed_index: int,
     es_index: int,
     out_dir: Path,
-    spacing: Tuple[float, float, float],
+    spacing: Tuple[float, float, float] = MNMS_SPACING,
+    slice_size: Tuple[int, int] = MNMS_SAX_SLICE_SIZE,
 ) -> Dict[str, str | int | float]:
+    """Process a single cardiac case from raw to preprocessed format.
+
+    Performs the following steps:
+    1. Load 4D cardiac images and segmentation labels
+    2. Extract end-diastole (ED) and end-systole (ES) frames
+    3. Remap label values to standardized anatomy labels
+    4. Resample to target spacing (1x1x10 mm)
+    5. Calculate bounding box and crop to focus on heart region
+    6. Compute cardiac metrics: EDV, ESV, and ejection fraction
+    7. Normalize intensities and save preprocessed files
+    8. Create 4D time series with all cardiac frames
+
+    Args:
+        image_path: Path to 4D cardiac image NIfTI file
+        label_path: Path to 4D segmentation label NIfTI file
+        ed_index: Frame index for end-diastole phase
+        es_index: Frame index for end-systole phase
+        out_dir: Output directory for preprocessed files
+        spacing: Target voxel spacing (x, y, z) in mm
+        slice_size: Size of the SAX slices in pixels
+
+    Returns:
+        Dictionary with computed metrics:
+        - pid: Patient ID
+        - edv: End-diastolic volume (mL)
+        - esv: End-systolic volume (mL)
+        - ef: Ejection fraction (%)
+        - n_slices: Number of cardiac slices
+        - orig_sax_spacing_*: Original spacing values
+
+    Raises:
+        RuntimeError: If image dimensions are invalid or processing fails
+    """
     pid = label_path.parent.name
 
     image = sitk.ReadImage(str(image_path))
@@ -108,7 +169,7 @@ def _preprocess_pid(
         bbox_min=bbox_min,
         bbox_max=bbox_max,
         current_size=ed_label.GetSize(),
-        target_size=(*MNMS_SAX_SLICE_SIZE, n_slices),
+        target_size=(*slice_size, n_slices),
     )
 
     ed_image = sitk.Crop(ed_image, crop_lower, crop_upper)
@@ -164,10 +225,32 @@ def _preprocess_pid(
     sitk.WriteImage(image=image_4d, fileName=all_image_path, useCompression=True)
     sitk.WriteImage(image=label_4d, fileName=all_label_path, useCompression=True)
 
+    logger.info(
+        "Processed %s: EDV=%.1f mL, ESV=%.1f mL, EF=%.1f%%, %d slices",
+        pid,
+        data["edv"],
+        data["esv"],
+        data["ef"],
+        data["n_slices"],
+    )
+
     return data
 
 
 def _collect_cases(meta_df: pd.DataFrame, split_dir: Path, split: str) -> List[MnmsCase]:
+    """Collect and validate all patient cases in a dataset split directory.
+
+    Scans the split directory to find valid patient image and label files.
+    Logs errors for missing files and returns only valid cases.
+
+    Args:
+        meta_df: DataFrame containing metadata for all patients
+        split_dir: Path to the split directory (e.g., Training/Labeled, Validation)
+        split: Name of the split (train, val, or test) for metadata
+
+    Returns:
+        List of MnmsCase objects with valid file paths and ED/ES indices
+    """
     cases: List[MnmsCase] = []
     for _, row in meta_df.iterrows():
         pid = str(row["pid"])
@@ -197,11 +280,35 @@ def preprocess_mnms(
     output_root: Path,
     csv_path: Optional[Path] = None,
     spacing: Optional[Tuple[float, float, float]] = None,
+    slice_size: Optional[Tuple[int, int]] = None,
     overwrite: bool = False,
 ) -> None:
+    """Preprocess the entire M&Ms dataset across all splits.
+
+    Orchestrates the preprocessing pipeline for train/val/test splits.
+    Loads metadata, validates input files, processes each case, and
+    generates per-split metadata CSV files with computed cardiac metrics.
+
+    Args:
+        input_root: Root directory containing dataset splits
+                   Expected structure: Training/Labeled, Validation, Testing
+        output_root: Root directory for preprocessed output
+                    Output structure: output_root/mnms/{train,val,test}/
+        csv_path: Path to metadata CSV file. If None, looks for default
+                 M&Ms CSV in input_root
+        spacing: Target voxel spacing (x, y, z) in mm. Defaults to (1, 1, 10)
+        overwrite: If True, reprocess cases even if output exists. Default False
+        slice_size: Size of the SAX slices in pixels. Defaults to (192, 192)
+
+    Returns:
+        None. Writes preprocessed images and metadata CSVs to output_root/mnms/
+
+    Raises:
+        FileNotFoundError: If input root or metadata CSV doesn't exist
+    """
     input_root = input_root.expanduser().resolve()
     output_root = output_root.expanduser().resolve()
-    output_dataset_root = output_root / "mnms" / "processed"
+    output_dataset_root = output_root / "mnms"
     output_dataset_root.mkdir(parents=True, exist_ok=True)
 
     if csv_path is None:
@@ -210,7 +317,6 @@ def preprocess_mnms(
         raise FileNotFoundError(f"Metadata CSV not found: {csv_path}")
 
     meta_df = _load_metadata(csv_path)
-    target_spacing = spacing if spacing is not None else MNMS_SPACING
 
     split_map = {
         "train": input_root / "Training" / "Labeled",
@@ -243,9 +349,10 @@ def preprocess_mnms(
                     ed_index=case.ed_index,
                     es_index=case.es_index,
                     out_dir=out_dir,
-                    spacing=target_spacing,
+                    spacing=spacing,
+                    slice_size=slice_size,
                 )
-            except RuntimeError:
+            except Exception:
                 logger.exception("Failed to preprocess %s.", case.pid)
                 continue
 
@@ -255,4 +362,6 @@ def preprocess_mnms(
         meta_split = meta_df.merge(data_df, on="pid")
         meta_split = meta_split.sort_values("pid")
         meta_df_path = output_dataset_root / f"{split}_metadata.csv"
+        logger.info("Saving %s split metadata with %d cases to %s", split, len(meta_split), meta_df_path)
         meta_split.to_csv(meta_df_path, index=False)
+        logger.info("Completed preprocessing for %s split", split)

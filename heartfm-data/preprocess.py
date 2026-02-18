@@ -34,14 +34,6 @@ def _add_mnms_args(parser: argparse.ArgumentParser) -> None:
         help="Optional path to MnM metadata CSV",
     )
     parser.add_argument(
-        "--spacing",
-        nargs=3,
-        type=float,
-        default=None,
-        metavar=("SX", "SY", "SZ"),
-        help="Resample to target spacing",
-    )
-    parser.add_argument(
         "--overwrite",
         action="store_true",
         default=None,
@@ -80,15 +72,19 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    if args.dataset == "mnms":
+    if args.config:
+        config = _load_config(args.config)
+    else:
+        raise SystemExit("--config is required.")
+
+    if args.dataset == "mnms" or config.get("dataset") == "mnms":
         config: Dict[str, Any] = {}
-        if args.config:
-            config = _load_config(args.config)
 
         input_root = args.input or config.get("input_root")
         output_root = args.output or config.get("output_root")
         csv_path = args.csv if args.csv is not None else config.get("csv_path")
-        spacing = args.spacing if args.spacing is not None else config.get("spacing")
+        spacing = config.get("spacing", [1.0, 1.0, 10.0])
+        slice_size = config.get("slice_size", [192, 192])
 
         if args.overwrite is None:
             overwrite = bool(config.get("overwrite", False))
@@ -103,6 +99,7 @@ def main() -> None:
             output_root=Path(output_root),
             csv_path=Path(csv_path) if csv_path else None,
             spacing=tuple(spacing) if spacing else None,
+            slice_size=tuple(slice_size) if slice_size else None,
             overwrite=overwrite,
         )
 
