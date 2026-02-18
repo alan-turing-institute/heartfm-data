@@ -12,6 +12,7 @@ import pandas as pd
 import SimpleITK as sitk  # noqa: N813
 from tqdm import tqdm
 
+from heartfm_data.processing_log import ProcessingLog
 from heartfm_data.sitk_utils import (
     cast_to_uint8,
     clip_and_normalise_intensity_3d,
@@ -29,6 +30,7 @@ RV_LABEL: int = 1
 MNMS_SPACING: Tuple[float, float, float] = (1.0, 1.0, 10.0)
 MNMS_SAX_SLICE_SIZE: Tuple[int, int] = (192, 192)
 MNMS_LABEL_MAP: Dict[int, int] = {1: LV_LABEL, 2: MYO_LABEL, 3: RV_LABEL}
+
 
 
 @dataclass
@@ -314,10 +316,10 @@ def _collect_cases(meta_df: pd.DataFrame, split_dir: Path, split: str) -> List[M
         label_path = split_dir / pid / f"{pid}_sa_gt.nii.gz"
         image_path = split_dir / pid / f"{pid}_sa.nii.gz"
         if not image_path.exists():
-            logger.error("Image for %s not found: %s", pid, image_path)
+            # this is testing all combinations of splits and cases, so some cases won't be
+            # present in all splits - just skip
             continue
         if not label_path.exists():
-            logger.error("Label for %s not found: %s", pid, label_path)
             continue
         cases.append(
             MnmsCase(
@@ -393,6 +395,9 @@ def preprocess_mnms(
         target_spacing = spacing if spacing is not None else MNMS_SPACING
         target_slice_size = slice_size if slice_size is not None else MNMS_SAX_SLICE_SIZE
 
+        # Initialize processing log for this split
+        proc_log = ProcessingLog(split=split)
+
         data_lst = []
         for case in tqdm(cases, desc=f"mnms-{split}"):
             out_dir = output_dataset_root / split
@@ -404,6 +409,9 @@ def preprocess_mnms(
                 data = _extract_metrics_from_files(case.pid, out_pid_dir, target_spacing)
                 if data is not None:
                     data_lst.append(data)
+                    proc_log.add_success(case.pid, status="skipped (metrics extracted)")
+                else:
+                    proc_log.add_failure(case.pid, reason="Output exists but metrics extraction failed (files missing/corrupted)")
                 continue
 
             try:
@@ -416,11 +424,15 @@ def preprocess_mnms(
                     spacing=target_spacing,
                     slice_size=target_slice_size,
                 )
-            except Exception:
-                logger.exception("Failed to preprocess %s.", case.pid)
-                continue
+                data_lst.append(data)
+                proc_log.add_success(case.pid, status="processed")
 
-            data_lst.append(data)
+            except Exception as e:
+                proc_log.add_failure(case.pid, reason=str(e))
+
+        # Print and save processing summary
+        proc_log.print_summary()
+        proc_log.save_report(output_dataset_root)
 
         data_df = pd.DataFrame(data_lst)
         meta_split = meta_df.merge(data_df, on="pid")
