@@ -1,0 +1,4 @@
+driver: postgresql
+pass: drowssap
+timeout: 100
+user: postgres_user

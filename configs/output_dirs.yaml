@@ -12,7 +12,7 @@ hydra:
 
 # Model outputs
 output:
-  base_dir: ${hydra:runtime.output_dir}
+  base_dir:        ${hydra:runtime.output_dir}
   checkpoints:     ${output.base_dir}/checkpoints
   tensorboard:     ${output.base_dir}/tensorboard
   metrics:         ${output.base_dir}/metrics.csv

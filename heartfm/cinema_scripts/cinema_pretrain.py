@@ -14,6 +14,7 @@ import numpy as np
 import SimpleITK as sitk  # noqa: N813
 import torch
 import matplotlib.pyplot as plt
+import wandb
 
 from monai.data import Dataset
 from monai.transforms import (

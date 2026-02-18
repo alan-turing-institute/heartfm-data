@@ -1,0 +1,36 @@
+{
+  "os":  "macOS-15.7.3-arm64-arm-64bit-Mach-O",
+  "python":  "CPython 3.13.5",
+  "startedAt":  "2026-02-04T12:59:25.703556Z",
+  "program":  "/Users/lbokeria/projects/health_gc/HeartFM/heartfm/playground_scripts/scratchpad.ipynb",
+  "codePath":  "/Users/lbokeria/projects/health_gc/HeartFM/heartfm/playground_scripts/scratchpad.ipynb",
+  "codePathLocal":  "scratchpad.ipynb",
+  "git":  {
+    "remote":  "git@github.com:alan-turing-institute/HeartFM.git",
+    "commit":  "804ea295aa4b4464b649fde5f7ca3971707a5235"
+  },
+  "email":  "lbokeria@turing.ac.uk",
+  "root":  "/Users/lbokeria/projects/health_gc/HeartFM/heartfm/playground_scripts",
+  "host":  "962-JRD76QQ6R3",
+  "executable":  "/Users/lbokeria/projects/health_gc/HeartFM/.venv/bin/python",
+  "cpu_count":  11,
+  "cpu_count_logical":  11,
+  "disk":  {
+    "/":  {
+      "total":  "994662584320",
+      "used":  "906612592640"
+    }
+  },
+  "memory":  {
+    "total":  "38654705664"
+  },
+  "apple":  {
+    "name":  "Apple M3 Pro",
+    "ecpuCores":  6,
+    "pcpuCores":  5,
+    "gpuCores":  14,
+    "memoryGb":  36,
+    "ramTotalBytes":  "38654705664"
+  },
+  "writerId":  "9rfarelzz131zqcv86v4b1cntb9jn7xc"
+}
