@@ -40,7 +40,7 @@ Per case, ED/ES frames are saved separately and a 4D (all frames) volume is save
 Config file:
 
 ```bash
-heartfm-data preprocess mnms --config configs/mnms.yaml
+heartfm-data preprocess --dataset mnms --config configs/mnms.yaml
 ```
 
 CLI flags override values from the config file. Configs can be YAML or JSON.
