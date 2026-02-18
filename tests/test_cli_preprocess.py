@@ -93,4 +93,3 @@ def test_mnms_preprocess_cli_end_to_end(tmp_path, monkeypatch):
 
     assert (processed_root / "val" / "001" / "001_sax_ed.nii.gz").exists()
     assert (processed_root / "test" / "001" / "001_sax_ed.nii.gz").exists()
-

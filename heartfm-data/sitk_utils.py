@@ -6,7 +6,9 @@ import numpy as np
 import SimpleITK as sitk  # noqa: N813
 
 
-def resample_spacing_3d(image: sitk.Image, is_label: bool, target_spacing: Tuple[float, float, float]) -> sitk.Image:
+def resample_spacing_3d(
+    image: sitk.Image, is_label: bool, target_spacing: Tuple[float, float, float]
+) -> sitk.Image:
     original_spacing = image.GetSpacing()
     original_size = image.GetSize()
     original_origin = image.GetOrigin()
@@ -19,12 +21,17 @@ def resample_spacing_3d(image: sitk.Image, is_label: bool, target_spacing: Tuple
 
     resample_target_size = tuple(
         int(np.round(orig_sh * orig_sp / trg_sp))
-        for orig_sh, orig_sp, trg_sp in zip(original_size, original_spacing, target_spacing)
+        for orig_sh, orig_sp, trg_sp in zip(
+            original_size, original_spacing, target_spacing
+        )
     )
     interpolator = sitk.sitkNearestNeighbor if is_label else sitk.sitkLinear
 
     transform = sitk.Transform()
-    target_origin = [x + 0.5 * (target_spacing[i] - original_spacing[i]) for i, x in enumerate(original_origin)]
+    target_origin = [
+        x + 0.5 * (target_spacing[i] - original_spacing[i])
+        for i, x in enumerate(original_origin)
+    ]
     target_direction = image.GetDirection()
 
     return sitk.Resample(
@@ -46,7 +53,9 @@ def clip_and_normalise_intensity_3d(
     intensity_range: Tuple[float, float] | None,
 ) -> sitk.Image:
     if len(image.GetSize()) != 3:
-        raise ValueError(f"This function supports 3D images only. Image size {image.GetSize()} should have 3 elements.")
+        raise ValueError(
+            f"This function supports 3D images only. Image size {image.GetSize()} should have 3 elements."
+        )
 
     if intensity_range is None:
         image_array = sitk.GetArrayFromImage(image)
@@ -73,7 +82,9 @@ def get_invalid_bounding_box(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return bbox_min, bbox_max
 
 
-def get_valid_binary_mask_bounding_box(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def get_valid_binary_mask_bounding_box(
+    mask: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
     ndim_spatial = len(mask.shape)
     bbox_min = []
     bbox_max = []

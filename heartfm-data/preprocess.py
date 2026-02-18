@@ -56,8 +56,7 @@ def _load_config(path: Path) -> Dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        prog="preprocess",
-        description="Preprocess cardiac MRI datasets for HeartFM"
+        prog="preprocess", description="Preprocess cardiac MRI datasets for HeartFM"
     )
 
     parser.add_argument(
@@ -92,7 +91,9 @@ def main() -> None:
             overwrite = args.overwrite
 
         if input_root is None or output_root is None:
-            raise SystemExit("--input and --output are required (directly or via --config).")
+            raise SystemExit(
+                "--input and --output are required (directly or via --config)."
+            )
 
         preprocess_mnms(
             input_root=Path(input_root),
