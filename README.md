@@ -48,13 +48,4 @@ CLI flags override values from the config file. Configs can be YAML or JSON.
 Optional:
 - `--spacing 1.0 1.0 10` to override target spacing
 
-Expected MnM input layout:
-- `<input>/Training/` contains `Labeled/` and `Unlabeled/` cases; preprocessing uses only `Labeled/`.
-- `<input>/Training/Labeled/<pid>/<pid>_sa.nii.gz`
-- `<input>/Training/Labeled/<pid>/<pid>_sa_gt.nii.gz`
-- `<input>/Validation/<pid>/<pid>_sa.nii.gz`
-- `<input>/Validation/<pid>/<pid>_sa_gt.nii.gz`
-- `<input>/Testing/<pid>/<pid>_sa.nii.gz`
-- `<input>/Testing/<pid>/<pid>_sa_gt.nii.gz`
-- `<input>/211230_M&Ms_Dataset_information_diagnosis_opendataset.csv` (required; provides ED/ES indices and metadata)
-
+Information on expected input/output formats and the preprocessing steps can be found in the [MNMS_PROCESSING_README.md](docs/MNMS_PROCESSING_README.md)).
