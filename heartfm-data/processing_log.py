@@ -11,6 +11,13 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
+# Configure logger if it hasn't been configured yet
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter('%(levelname)s - %(message)s'))
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+
 
 @dataclass
 class ProcessingLog:
