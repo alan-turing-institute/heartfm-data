@@ -28,4 +28,3 @@ heartfm-data = "heartfm_data.preprocess:main"
 
 [tool.setuptools]
 packages = ["heartfm_data", "heartfm_data.datasets"]
-package-dir = {"heartfm_data" = "heartfm-data"}
