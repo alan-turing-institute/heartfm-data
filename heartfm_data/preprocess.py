@@ -77,7 +77,6 @@ def main() -> None:
         raise SystemExit("--config is required.")
 
     if args.dataset == "mnms" or config.get("dataset") == "mnms":
-        config: Dict[str, Any] = {}
 
         input_root = args.input or config.get("input_root")
         output_root = args.output or config.get("output_root")
