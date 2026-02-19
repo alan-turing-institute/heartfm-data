@@ -9,6 +9,17 @@ import SimpleITK as sitk  # noqa: N813
 def resample_spacing_3d(
     image: sitk.Image, is_label: bool, target_spacing: Tuple[float, float, float]
 ) -> sitk.Image:
+    """Resample 3D image to the target spacing.
+
+    Args:
+        image: image to resample.
+        is_label: True if it represents a label,
+            thus nearest neighbour for interpolation.
+        target_spacing: target dimension per axis.
+
+    Returns:
+        Resampled image.
+    """    
     original_spacing = image.GetSpacing()
     original_size = image.GetSize()
     original_origin = image.GetOrigin()
@@ -52,6 +63,16 @@ def clip_and_normalise_intensity_3d(
     image: sitk.Image,
     intensity_range: Tuple[float, float] | None,
 ) -> sitk.Image:
+    """Clip and normalise the intensity of the image.
+
+    Args:
+        image: image to clip and normalise.
+        intensity_range: intensity range to clip to.
+            If None, clip to 0.95 and 99.5 percentiles.
+
+    Returns:
+        Image with clipped and normalised intensity.
+    """    
     if len(image.GetSize()) != 3:
         raise ValueError(
             f"This function supports 3D images only. Image size {image.GetSize()} should have 3 elements."
@@ -76,6 +97,15 @@ def clip_and_normalise_intensity_3d(
 
 
 def get_invalid_bounding_box(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Return all -1 values as an invalid bounding box.
+
+    Args:
+        mask: boolean mask, with n spatial axes.
+
+    Returns:
+        bbox_min: [-1] * n.
+        bbox_min: [-1] * n.
+    """    
     ndim_spatial = len(mask.shape)
     bbox_min = -np.ones(ndim_spatial, np.int32)
     bbox_max = -np.ones(ndim_spatial, np.int32)
@@ -85,6 +115,17 @@ def get_invalid_bounding_box(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 def get_valid_binary_mask_bounding_box(
     mask: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
+    """Get the bounding box of foreground with start-end positions.
+
+    If there is no foreground, return -1 for all outputs.
+
+    Args:
+        mask: boolean mask, with only spatial axes.
+
+    Returns:
+        bbox_min: [start_in_1st_spatial_dim, ...], inclusive, starts at zero.
+        bbox_max: [end_in_1st_spatial_dim, ...], exclusive, starts at zero.
+    """    
     ndim_spatial = len(mask.shape)
     bbox_min = []
     bbox_max = []
@@ -99,6 +140,17 @@ def get_valid_binary_mask_bounding_box(
 
 
 def get_binary_mask_bounding_box(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Get the bounding box of foreground with start-end positions.
+
+    If there is no foreground, return -1 for all outputs.
+
+    Args:
+        mask: boolean mask, with only spatial axes.
+
+    Returns:
+        bbox_min: [start_in_1st_spatial_dim, ...], inclusive, starts at zero.
+        bbox_max: [end_in_1st_spatial_dim, ...], exclusive, starts at zero.
+    """    
     if mask.dtype != np.bool_:
         mask = mask > 0
 
@@ -113,6 +165,21 @@ def get_center_crop_size_from_1d_bbox(
     current_length: int,
     target_length: int,
 ) -> tuple[int, int]:
+    """Try to crop at the center of bounding box, 1D.
+
+    Args:
+        bbox_min: bounding box index minimum, inclusive.
+        bbox_max: bounding box index maximum, exclusive.
+        current_length: current image length.
+        target_length: target image length.
+
+    Returns:
+        crop_lower: shape to pad on the lower side.
+        crop_upper: shape to pad on the upper side.
+
+    Raises:
+        ValueError: if label min max is out of range.
+    """    
     if bbox_min < 0 or bbox_max > current_length:
         raise ValueError("Label index out of range.")
 
@@ -136,6 +203,20 @@ def get_center_crop_size_from_bbox(
     current_size: tuple[int, ...],
     target_size: tuple[int, ...],
 ) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """Get crop sizes for sitk.Crop from label bounding box.
+
+    The crop is not necessarily performed symmetrically.
+
+    Args:
+        bbox_min: [start_in_1st_spatial_dim, ...], inclusive, starts at zero.
+        bbox_max: [end_in_1st_spatial_dim, ...], exclusive, starts at zero.
+        current_size: current shape of the image.
+        target_size: target shape of the image.
+
+    Returns:
+        crop_lower: shape to crop on the lower side.
+        crop_upper: shape to crop on the upper side.
+    """    
     crop_lower = []
     crop_upper = []
     for i, current_length in enumerate(current_size):
@@ -151,4 +232,12 @@ def get_center_crop_size_from_bbox(
 
 
 def cast_to_uint8(image: sitk.Image) -> sitk.Image:
+    """Cast image to uint8 to save disk space.
+
+    Args:
+        image: image to cast with values in [0, 1].
+
+    Returns:
+        Casted image with values in uint8.
+    """    
     return sitk.Cast(image * 255, sitk.sitkUInt8)
