@@ -16,6 +16,7 @@ from heartfm_data.processing_log import ProcessingLog
 from heartfm_data.sitk_utils import (
     cast_to_uint8,
     clip_and_normalise_intensity_3d,
+    ejection_fraction,
     get_binary_mask_bounding_box,
     get_center_crop_size_from_bbox,
     resample_spacing_3d,
@@ -41,22 +42,6 @@ class MnmsCase:
     label_path: Path
     ed_index: int
     es_index: int
-
-
-def ejection_fraction(edv: float, esv: float) -> float:
-    """Calculate ejection fraction as a percentage.
-
-    Args:
-        edv: End-diastolic volume in mL
-        esv: End-systolic volume in mL
-
-    Returns:
-        Ejection fraction as a percentage (0-100), or NaN if EDV is invalid
-    """
-    if edv <= 0:
-        logger.warning("EDV is zero or negative (%f), returning NaN for EF", edv)
-        return float("nan")
-    return (edv - esv) / edv * 100.0
 
 
 def _load_metadata(csv_path: Path) -> pd.DataFrame:

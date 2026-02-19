@@ -1,9 +1,28 @@
 from __future__ import annotations
 
+import logging
 from typing import Tuple
 
 import numpy as np
 import SimpleITK as sitk  # noqa: N813
+
+logger = logging.getLogger(__name__)
+
+
+def ejection_fraction(edv: float, esv: float) -> float:
+    """Calculate ejection fraction as a percentage.
+
+    Args:
+        edv: End-diastolic volume in mL
+        esv: End-systolic volume in mL
+
+    Returns:
+        Ejection fraction as a percentage (0-100), or NaN if EDV is invalid
+    """
+    if edv <= 0:
+        logger.warning("EDV is zero or negative (%f), returning NaN for EF", edv)
+        return float("nan")
+    return (edv - esv) / edv * 100.0
 
 
 def resample_spacing_3d(
