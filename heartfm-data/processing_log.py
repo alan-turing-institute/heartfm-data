@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 # Configure logger if it hasn't been configured yet
 if not logger.handlers:
     handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter('%(levelname)s - %(message)s'))
+    handler.setFormatter(logging.Formatter("%(levelname)s - %(message)s"))
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)
 
@@ -95,8 +95,16 @@ class ProcessingLog:
         logger.info("Processing Summary for split '%s'", self.split)
         logger.info("=" * 70)
         logger.info("Total cases processed: %d", total)
-        logger.info("  ✓ Successful: %d (%.1f%%)", success_count, 100 * success_count / total if total > 0 else 0)
-        logger.info("  ✗ Failed: %d (%.1f%%)", failure_count, 100 * failure_count / total if total > 0 else 0)
+        logger.info(
+            "  ✓ Successful: %d (%.1f%%)",
+            success_count,
+            100 * success_count / total if total > 0 else 0,
+        )
+        logger.info(
+            "  ✗ Failed: %d (%.1f%%)",
+            failure_count,
+            100 * failure_count / total if total > 0 else 0,
+        )
 
         if self.failed_cases:
             logger.info("-" * 70)
@@ -123,4 +131,3 @@ class ProcessingLog:
             "success_rate": 100 * success_count / total if total > 0 else 0,
             "failure_rate": 100 * failure_count / total if total > 0 else 0,
         }
-

@@ -38,7 +38,7 @@ def resample_spacing_3d(
 
     Returns:
         Resampled image.
-    """    
+    """
     original_spacing = image.GetSpacing()
     original_size = image.GetSize()
     original_origin = image.GetOrigin()
@@ -91,7 +91,7 @@ def clip_and_normalise_intensity_3d(
 
     Returns:
         Image with clipped and normalised intensity.
-    """    
+    """
     if len(image.GetSize()) != 3:
         raise ValueError(
             f"This function supports 3D images only. Image size {image.GetSize()} should have 3 elements."
@@ -124,7 +124,7 @@ def get_invalid_bounding_box(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     Returns:
         bbox_min: [-1] * n.
         bbox_min: [-1] * n.
-    """    
+    """
     ndim_spatial = len(mask.shape)
     bbox_min = -np.ones(ndim_spatial, np.int32)
     bbox_max = -np.ones(ndim_spatial, np.int32)
@@ -144,7 +144,7 @@ def get_valid_binary_mask_bounding_box(
     Returns:
         bbox_min: [start_in_1st_spatial_dim, ...], inclusive, starts at zero.
         bbox_max: [end_in_1st_spatial_dim, ...], exclusive, starts at zero.
-    """    
+    """
     ndim_spatial = len(mask.shape)
     bbox_min = []
     bbox_max = []
@@ -169,7 +169,7 @@ def get_binary_mask_bounding_box(mask: np.ndarray) -> tuple[np.ndarray, np.ndarr
     Returns:
         bbox_min: [start_in_1st_spatial_dim, ...], inclusive, starts at zero.
         bbox_max: [end_in_1st_spatial_dim, ...], exclusive, starts at zero.
-    """    
+    """
     if mask.dtype != np.bool_:
         mask = mask > 0
 
@@ -198,7 +198,7 @@ def get_center_crop_size_from_1d_bbox(
 
     Raises:
         ValueError: if label min max is out of range.
-    """    
+    """
     if bbox_min < 0 or bbox_max > current_length:
         raise ValueError("Label index out of range.")
 
@@ -235,7 +235,7 @@ def get_center_crop_size_from_bbox(
     Returns:
         crop_lower: shape to crop on the lower side.
         crop_upper: shape to crop on the upper side.
-    """    
+    """
     crop_lower = []
     crop_upper = []
     for i, current_length in enumerate(current_size):
@@ -258,5 +258,5 @@ def cast_to_uint8(image: sitk.Image) -> sitk.Image:
 
     Returns:
         Casted image with values in uint8.
-    """    
+    """
     return sitk.Cast(image * 255, sitk.sitkUInt8)

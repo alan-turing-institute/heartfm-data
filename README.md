@@ -1,7 +1,7 @@
 # HeartFM
 
-Data processing utilities for cardiac MRI datasets. These scripts are used to preproccess raw datasets as they are 
-downloaded from their respective websites (without any modifications). Outputs are saved in a standarised format for 
+Data processing utilities for cardiac MRI datasets. These scripts are used to preproccess raw datasets as they are
+downloaded from their respective websites (without any modifications). Outputs are saved in a standarised format for
 use in downstream ML pipelines.
 
 The format is the following (`<pid>` refers to patient id) :

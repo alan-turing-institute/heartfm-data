@@ -33,7 +33,6 @@ MNMS_SAX_SLICE_SIZE: Tuple[int, int] = (192, 192)
 MNMS_LABEL_MAP: Dict[int, int] = {1: LV_LABEL, 2: MYO_LABEL, 3: RV_LABEL}
 
 
-
 @dataclass
 class MnmsCase:
     pid: str
@@ -180,9 +179,13 @@ def _preprocess_pid(
     all_image_path = out_dir / f"{pid}_sax_all.nii.gz"
     all_label_path = out_dir / f"{pid}_sax_all_gt.nii.gz"
 
-    sitk.WriteImage(image=cast_to_uint8(ed_image), fileName=ed_image_path, useCompression=True)
+    sitk.WriteImage(
+        image=cast_to_uint8(ed_image), fileName=ed_image_path, useCompression=True
+    )
     sitk.WriteImage(image=ed_label, fileName=ed_label_path, useCompression=True)
-    sitk.WriteImage(image=cast_to_uint8(es_image), fileName=es_image_path, useCompression=True)
+    sitk.WriteImage(
+        image=cast_to_uint8(es_image), fileName=es_image_path, useCompression=True
+    )
     sitk.WriteImage(image=es_label, fileName=es_label_path, useCompression=True)
 
     processed_frames = []
@@ -193,8 +196,12 @@ def _preprocess_pid(
 
         frame_label = sitk.ChangeLabel(frame_label, MNMS_LABEL_MAP)
 
-        frame_image = resample_spacing_3d(frame_image, is_label=False, target_spacing=spacing)
-        frame_label = resample_spacing_3d(frame_label, is_label=True, target_spacing=spacing)
+        frame_image = resample_spacing_3d(
+            frame_image, is_label=False, target_spacing=spacing
+        )
+        frame_label = resample_spacing_3d(
+            frame_label, is_label=True, target_spacing=spacing
+        )
 
         frame_image = sitk.Crop(frame_image, crop_lower, crop_upper)
         frame_label = sitk.Crop(frame_label, crop_lower, crop_upper)
@@ -273,7 +280,13 @@ def _extract_metrics_from_files(
             "n_slices": n_slices,
         }
 
-        logger.debug("Extracted metrics for %s (skipped): EDV=%.1f, ESV=%.1f, EF=%.1f%%", pid, edv, esv, ef)
+        logger.debug(
+            "Extracted metrics for %s (skipped): EDV=%.1f, ESV=%.1f, EF=%.1f%%",
+            pid,
+            edv,
+            esv,
+            ef,
+        )
 
         return data
     except Exception as e:
@@ -281,7 +294,9 @@ def _extract_metrics_from_files(
         return None
 
 
-def _collect_cases(meta_df: pd.DataFrame, split_dir: Path, split: str) -> List[MnmsCase]:
+def _collect_cases(
+    meta_df: pd.DataFrame, split_dir: Path, split: str
+) -> List[MnmsCase]:
     """Collect and validate all patient cases in a dataset split directory.
 
     Scans the split directory to find valid patient image and label files.
@@ -356,7 +371,9 @@ def preprocess_mnms(
     output_dataset_root.mkdir(parents=True, exist_ok=True)
 
     if csv_path is None:
-        csv_path = input_root / "211230_M&Ms_Dataset_information_diagnosis_opendataset.csv"
+        csv_path = (
+            input_root / "211230_M&Ms_Dataset_information_diagnosis_opendataset.csv"
+        )
     if not csv_path.exists():
         raise FileNotFoundError(f"Metadata CSV not found: {csv_path}")
 
@@ -378,7 +395,9 @@ def preprocess_mnms(
             continue
 
         target_spacing = spacing if spacing is not None else MNMS_SPACING
-        target_slice_size = slice_size if slice_size is not None else MNMS_SAX_SLICE_SIZE
+        target_slice_size = (
+            slice_size if slice_size is not None else MNMS_SAX_SLICE_SIZE
+        )
 
         # Initialize processing log for this split
         proc_log = ProcessingLog(split=split)
@@ -391,12 +410,17 @@ def preprocess_mnms(
             out_pid_dir = out_dir / case.pid
             if out_pid_dir.exists() and not overwrite:
                 # Extract metrics from already-processed files
-                data = _extract_metrics_from_files(case.pid, out_pid_dir, target_spacing)
+                data = _extract_metrics_from_files(
+                    case.pid, out_pid_dir, target_spacing
+                )
                 if data is not None:
                     data_lst.append(data)
                     proc_log.add_success(case.pid, status="skipped (metrics extracted)")
                 else:
-                    proc_log.add_failure(case.pid, reason="Output exists but metrics extraction failed (files missing/corrupted)")
+                    proc_log.add_failure(
+                        case.pid,
+                        reason="Output exists but metrics extraction failed (files missing/corrupted)",
+                    )
                 continue
 
             try:
@@ -423,6 +447,11 @@ def preprocess_mnms(
         meta_split = meta_df.merge(data_df, on="pid")
         meta_split = meta_split.sort_values("pid")
         meta_df_path = output_dataset_root / f"{split}_metadata.csv"
-        logger.info("Saving %s split metadata with %d cases to %s", split, len(meta_split), meta_df_path)
+        logger.info(
+            "Saving %s split metadata with %d cases to %s",
+            split,
+            len(meta_split),
+            meta_df_path,
+        )
         meta_split.to_csv(meta_df_path, index=False)
         logger.info("Completed preprocessing for %s split", split)
