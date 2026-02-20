@@ -29,7 +29,7 @@ pytest tests/ -v
 Download: The M&Ms Challenge (2020/2021) dataset is available at [https://www.ub.edu/mnms/](https://www.ub.edu/mnms/).
 
 ```bash
-heartfm-data preprocess --dataset mnms \
+heartfm-data --dataset mnms \
   --input ${MNMS_INPUT_ROOT}/OpenDataset \
   --output ${MNMS_OUTPUT_ROOT}/processed
 ```
@@ -40,7 +40,7 @@ Per case, ED/ES frames are saved separately and a 4D (all frames) volume is save
 Config file:
 
 ```bash
-heartfm-data preprocess --dataset mnms --config configs/mnms.yaml
+heartfm-data --dataset mnms --config configs/mnms.yaml
 ```
 
 CLI flags override values from the config file. Configs can be YAML or JSON.
