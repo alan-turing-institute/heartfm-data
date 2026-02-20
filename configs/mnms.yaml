@@ -1,6 +1,6 @@
 dataset: mnms
-input_root: ${MNMS_INPUT_ROOT}   # Set to your local MNMS input dataset path
-output_root: ${MNMS_OUTPUT_ROOT}  # Set to your desired MNMS output directory
+input_root: ../../turing_data/heartfm/mnms/   # Set to your local MNMS input dataset path
+output_root: ../../turing_data/heartfm/processed/  # Set to your desired MNMS output directory
 spacing: [1.0, 1.0, 10.0]
 sax_slice_size: [192, 192]
 overwrite: false

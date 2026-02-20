@@ -125,7 +125,8 @@ def _preprocess_pid(
     """
     pid = label_path.parent.name
 
-    image = sitk.ReadImage(str(image_path))
+    # load
+    image = sitk.ReadImage(str(image_path))  # (x, y, z, t)
     label = sitk.ReadImage(str(label_path), outputPixelType=sitk.sitkUInt8)
 
     ed_image = image[:, :, :, ed_index]
@@ -133,11 +134,13 @@ def _preprocess_pid(
     es_image = image[:, :, :, es_index]
     es_label = label[:, :, :, es_index]
 
+    # unify labels
     ed_label = sitk.ChangeLabel(ed_label, MNMS_LABEL_MAP)
     es_label = sitk.ChangeLabel(es_label, MNMS_LABEL_MAP)
 
+    # resample
     data: Dict[str, str | int | float] = {"pid": pid}
-    orig_sax_spacing = image.GetSpacing()[:-1]
+    orig_sax_spacing = image.GetSpacing()[:-1]  # (x, y, z)
     data["orig_sax_spacing_x"] = orig_sax_spacing[0]
     data["orig_sax_spacing_y"] = orig_sax_spacing[1]
     data["orig_sax_spacing_z"] = orig_sax_spacing[2]
@@ -147,10 +150,13 @@ def _preprocess_pid(
     es_image = resample_spacing_3d(es_image, is_label=False, target_spacing=spacing)
     es_label = resample_spacing_3d(es_label, is_label=True, target_spacing=spacing)
 
-    ed_label_arr = np.transpose(sitk.GetArrayFromImage(ed_label))
+    # crop based on ed_label, crop ED/ES the same way
+    ed_label_arr = np.transpose(sitk.GetArrayFromImage(ed_label))  # (x, y, z)
     n_slices = ed_label_arr.shape[-1]
     data["n_slices"] = n_slices
-    bbox_min, bbox_max = get_binary_mask_bounding_box(mask=ed_label_arr == LV_LABEL)
+    bbox_min, bbox_max = get_binary_mask_bounding_box(
+        mask=ed_label_arr == LV_LABEL
+    )  # crop to center of LV
     crop_lower, crop_upper = get_center_crop_size_from_bbox(
         bbox_min=bbox_min,
         bbox_max=bbox_max,
@@ -163,13 +169,20 @@ def _preprocess_pid(
     es_image = sitk.Crop(es_image, crop_lower, crop_upper)
     es_label = sitk.Crop(es_label, crop_lower, crop_upper)
 
-    data["edv"] = sitk.GetArrayFromImage(ed_label).sum() * np.prod(spacing) / 1000.0
-    data["esv"] = sitk.GetArrayFromImage(es_label).sum() * np.prod(spacing) / 1000.0
+    # calculate EDV, ESV, EF, HFrEF (EF < 40%)
+    data["edv"] = (
+        sitk.GetArrayFromImage(ed_label).sum() * np.prod(spacing) / 1000.0
+    )  # ml = 1000 mm^3
+    data["esv"] = (
+        sitk.GetArrayFromImage(es_label).sum() * np.prod(spacing) / 1000.0
+    )  # ml = 1000 mm^3
     data["ef"] = ejection_fraction(edv=float(data["edv"]), esv=float(data["esv"]))
 
+    # normalise intensity
     ed_image = clip_and_normalise_intensity_3d(ed_image, intensity_range=None)
     es_image = clip_and_normalise_intensity_3d(es_image, intensity_range=None)
 
+    # out
     out_dir = out_dir / pid
     out_dir.mkdir(parents=True, exist_ok=True)
     ed_image_path = out_dir / f"{pid}_sax_ed.nii.gz"
