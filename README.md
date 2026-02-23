@@ -4,6 +4,8 @@ Data processing utilities for cardiac MRI datasets. These scripts are used to pr
 downloaded from their respective websites (without any modifications). Outputs are saved in a standarised format for
 use in downstream ML pipelines.
 
+Preprocessing scripts are developed at the dataset level. Some script are heavily inspired by the [Cinema](https://github.com/mathpluscode/CineMA) data preprocessing pipeline.
+
 The format is the following (`<pid>` refers to patient id) :
 - `<output>/<dataset>/<split>/<pid>/` contains processed ED/ES frames (if available) and a 4D (all frames) volume.
 
