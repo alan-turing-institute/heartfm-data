@@ -226,8 +226,6 @@ def _preprocess_pid(
 
     image_4d = sitk.JoinSeries(processed_frames)
     label_4d = sitk.JoinSeries(processed_labels)
-    image_4d.SetSpacing((*spacing, 1.0))
-    label_4d.SetSpacing((*spacing, 1.0))
 
     sitk.WriteImage(image=image_4d, fileName=all_image_path, useCompression=True)
     sitk.WriteImage(image=label_4d, fileName=all_label_path, useCompression=True)
