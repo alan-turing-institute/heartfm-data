@@ -35,7 +35,7 @@ def find_all_dicoms(study_dir: Path) -> List[Path]:
     if not dicom_dir.exists():
         return []
 
-    return sorted(dicom_dir.rglob("*.dcm"))
+    return sorted(dicom_dir.rglob("MR*"))
 
 
 def extract_dicom_info(study_dir: Path, dicom_file: Path) -> Dict[str, str]:
@@ -54,6 +54,7 @@ def extract_dicom_info(study_dir: Path, dicom_file: Path) -> Dict[str, str]:
     patient_id = getattr(ds, "PatientID", "N/A")
     patient_name = str(getattr(ds, "PatientName", "N/A"))
     study_date = getattr(ds, "StudyDate", "N/A")
+    study_uid = getattr(ds, "StudyInstanceUID", "N/A")
 
     if study_date != "N/A" and len(study_date) == 8:
         study_date = f"{study_date[:4]}-{study_date[4:6]}-{study_date[6:]}"
@@ -63,7 +64,7 @@ def extract_dicom_info(study_dir: Path, dicom_file: Path) -> Dict[str, str]:
         "PatientID": patient_id,
         "PatientName": patient_name,
         "StudyDate": study_date,
-        "filename": dicom_file.name,
+        "StudyUID": study_uid,
     }
 
 
@@ -76,7 +77,7 @@ def main():
         return
 
     # Collect all study directories
-    study_dirs = sorted([d for d in BASE_DIR.iterdir() if d.is_dir() and d.name.startswith('study_')])
+    study_dirs = sorted([d for d in BASE_DIR.iterdir() if d.is_dir()])
 
     if not study_dirs:
         print(f"No study directories found in {BASE_DIR}")
@@ -101,9 +102,23 @@ def main():
             except Exception as e:
                 print(f"Error reading DICOM file {dicom_file}: {e}")
 
+    # Keep only unique rows across all output fieldnames while preserving first-seen order
+    if study_info_list:
+        fieldnames = ["Study (folder name)", "PatientID", "PatientName", "StudyDate", "StudyUID"]
+        seen = set()
+        unique_rows: List[Dict[str, str]] = []
+
+        for row in study_info_list:
+            key = tuple(row.get(field, "") for field in fieldnames)
+            if key not in seen:
+                seen.add(key)
+                unique_rows.append(row)
+
+        study_info_list = unique_rows
+
     # Write to CSV
     if study_info_list:
-        fieldnames = ["Study (folder name)", "PatientID", "PatientName", "StudyDate", "filename"]
+        fieldnames = ["Study (folder name)", "PatientID", "PatientName", "StudyDate", "StudyUID"]
 
         with open(OUTPUT_FILE, 'w', newline='') as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)

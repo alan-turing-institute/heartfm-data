@@ -69,6 +69,7 @@ def _write_dicom(filepath: Path, study_idx: int, series_idx: int, instance_idx: 
     ds.SeriesDate = "20260101"
     ds.AcquisitionDate = "20260101"
     ds.AcquisitionTime = f"{8 + (instance_idx % 10):02d}{(instance_idx * 3) % 60:02d}00"
+    ds.StudyInstanceUID = study_uid
 
     # Pixel data metadata
     ds.Rows = rows
